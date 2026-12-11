@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dotgothic16@5/index.css">
 <style>
 :root{--win:rgba(8,8,26,.93)}
-*{box-sizing:border-box}
+*{box-sizing:border-box;touch-action:manipulation}
 html,body{margin:0;height:100%;background:#05050c;overflow:hidden;overscroll-behavior:none}
 body{font-family:'DotGothic16','Hiragino Maru Gothic ProN','Yu Gothic',system-ui,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 #app{position:fixed;inset:0;max-width:600px;margin:0 auto;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);background:#05050c}
@@ -101,7 +101,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges}
   </div>
   <div id="end" class="hidden">
    <div class="tt">こもれび島に<br>光が もどった！</div>
-   <p>ミオの ぼうけんは これにて おしまい。<br>あそんでくれて ありがとう！</p>
+   <p>ロイの ぼうけんは これにて おしまい。<br>あそんでくれて ありがとう！</p>
    <p id="endstat"></p>
    <button class="tbtn" id="bEnd">タイトルへ</button>
   </div>
@@ -147,11 +147,11 @@ SPR.hs1=rep(SPR.hs,{14:'...kppk..kppk...',15:'...kkk....kkk...'});SPR.hs2=SPR.hs
 
 const HUM={k:'#1b1024',e:'#1b1024',s:'#f6cda6',w:'#efe6cf',y:'#f2c544',p:'#5a3c26'};
 const PALS={
- hero:{...HUM,h:'#6b3a1f',H:'#9a5a2c',b:'#2f64cf'},
+ hero:{...HUM,h:'#e8b830',H:'#fff0a0',b:'#2f64cf'},
  elder:{...HUM,h:'#e4e4ee',H:'#ffffff',b:'#7c52b8',w:'#d9c3f2',p:'#4a3466'},
  shop:{...HUM,h:'#3a2a20',H:'#5c4232',b:'#3d9a5c',w:'#e8d8a8'},
  inn:{...HUM,h:'#7a2e1a',H:'#a8482a',b:'#e0902e',w:'#fff2d8'},
- kid:{...HUM,h:'#e0a43a',H:'#ffcf6a',b:'#e2574f'},
+ kid:{...HUM,h:'#5a3420',H:'#8a5430',b:'#e2574f'},
  woman:{...HUM,h:'#a8452a',H:'#d26a40',b:'#e27aa6',w:'#ffe8f2'},
  old:{...HUM,h:'#a8a8a8',H:'#d8d8d8',b:'#4f8a4a',w:'#cfe8c0'},
  guard:{...HUM,h:'#8c98aa',H:'#d0d8e6',b:'#5d6b82',w:'#a8b0c0',p:'#3a4152'},
@@ -495,11 +495,11 @@ function banner(t){const old=$('#banner');if(old)old.remove();const b=document.c
 function hudShow(b){$('#hud').classList.toggle('hidden',!b);$('#shard').classList.toggle('hidden',!b);}
 function hudUpdate(){
  if(!S)return;const st=stat(),h=$('#hud');
- const s=`<div class="hn">ミオ　Lv ${S.lv}</div><div>HP <b class="${S.hp<=st.mhp/4?'low':''}">${S.hp}</b>/${st.mhp}</div><div>MP ${S.mp}/${st.mmp}</div><div>G ${S.gold}</div>`;
+ const s=`<div class="hn">ロイ　Lv ${S.lv}</div><div>HP <b class="${S.hp<=st.mhp/4?'low':''}">${S.hp}</b>/${st.mhp}</div><div>MP ${S.mp}/${st.mmp}</div><div>G ${S.gold}</div>`;
  if(h._s!==s){h.innerHTML=s;h._s=s;}
  const n=shards(),sh='★'.repeat(n)+'☆'.repeat(3-n),se=$('#shard');if(se._s!==sh){se.textContent=sh;se._s=sh;}
 }
-function updBStat(){const st=stat(),b=$('#bstat');const s=`ミオ Lv${S.lv}　HP <b class="${S.hp<=st.mhp/4?'low':''}">${S.hp}</b>/${st.mhp}　MP ${S.mp}/${st.mmp}`;if(b._s!==s){b.innerHTML=s;b._s=s;}}
+function updBStat(){const st=stat(),b=$('#bstat');const s=`ロイ Lv${S.lv}　HP <b class="${S.hp<=st.mhp/4?'low':''}">${S.hp}</b>/${st.mhp}　MP ${S.mp}/${st.mmp}`;if(b._s!==s){b.innerHTML=s;b._s=s;}}
 function popNum(txt,cls){const d=document.createElement('div');d.className='pop '+cls;d.textContent=txt;$('#battle').appendChild(d);setTimeout(()=>d.remove(),950);}
 function shake(){const s=$('#screen');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake');}
 
@@ -571,11 +571,11 @@ async function interact(){
  const fx=S.x+DX[S.dir],fy=S.y+DY[S.dir];let e=entAt(fx,fy);
  if(!e&&tileAt(fx,fy)==='c')e=entAt(fx+DX[S.dir],fy+DY[S.dir]);
  if(e){if(e.type==='npc')e.dir=OPP[S.dir];if(e.type==='chest')await openChest(e);else await e.talk(e);return;}
- await msg('ミオは あたりを しらべた。\nとくに なにも ないようだ。');
+ await msg('ロイは あたりを しらべた。\nとくに なにも ないようだ。');
 }
 
 /* ================= FIELD MENU ================= */
-function statusText(){const st=stat();return `ミオ　レベル ${S.lv}\nHP ${S.hp}/${st.mhp}　MP ${S.mp}/${st.mmp}\nこうげき ${st.atk}　しゅび ${st.def}　すばやさ ${st.agi}\nぶき：${EQ[S.wpn].name}　よろい：${EQ[S.arm].name}\n`+(S.lv<MAXLV?`つぎの レベルまで あと ${LV[S.lv+1].exp-S.exp}`:'レベル さいだい！');}
+function statusText(){const st=stat();return `ロイ　レベル ${S.lv}\nHP ${S.hp}/${st.mhp}　MP ${S.mp}/${st.mmp}\nこうげき ${st.atk}　しゅび ${st.def}　すばやさ ${st.agi}\nぶき：${EQ[S.wpn].name}　よろい：${EQ[S.arm].name}\n`+(S.lv<MAXLV?`つぎの レベルまで あと ${LV[S.lv+1].exp-S.exp}`:'レベル さいだい！');}
 function hints(){const h=[];if(!S.flags.s1)h.push('・西の森の おく：きのこ大王');if(!S.flags.s2)h.push('・東の いわやまの洞窟：ゴーレム');if(!S.flags.s3)h.push('・南東の 花ばたけの 泉');return h;}
 async function fieldMenu(){
  sfx('ok');let i=0;
@@ -587,27 +587,27 @@ async function fieldMenu(){
   else if(i===1){const sp=knownSpells();const j=await menu(sp.map(s=>({l:s.name,r:s.mp+'MP',dis:s.type!=='heal'})),{pos:'sub',title:'じゅもん'});if(j<0)continue;
    const s=sp[j];if(s.type!=='heal'){await msg('いまは つかえない じゅもんだ。');continue;}
    if(S.mp<s.mp){await msg('MPが たりない！');continue;}if(S.hp>=stat().mhp){await msg('HPは まんたんだ。');continue;}
-   S.mp-=s.mp;const n=Math.min(rnd(s.pow[0],s.pow[1])+S.lv*s.k,stat().mhp-S.hp);S.hp+=n;sfx('heal');await msg(`ミオは ${s.name}を となえた！\nHPが ${n} かいふくした！`);}
+   S.mp-=s.mp;const n=Math.min(rnd(s.pow[0],s.pow[1])+S.lv*s.k,stat().mhp-S.hp);S.hp+=n;sfx('heal');await msg(`ロイは ${s.name}を となえた！\nHPが ${n} かいふくした！`);}
   else if(i===2)await msg(statusText());
   else{const n=shards();if(n<3)await msg(`星のかけら ${n}/3　のこりの ありか：\n`+hints().join('\n'));else await msg('南の 星の祠へ いき、\nかげの王ノクスを たおそう！');}
  }
 }
 async function useItem(id,inBattle){
  const st=stat(),say2=inBattle?bmsg:msg;
- if(id==='herb'){if(S.hp>=st.mhp){await msg('HPは まんたんだ。');return false;}S.items.herb--;const n=Math.min(rnd(28,36),st.mhp-S.hp);S.hp+=n;sfx('heal');if(inBattle){BV.fx={type:'heal',t:performance.now()};popNum(n,'me heal');}await say2(`ミオは やくそうを つかった！\nHPが ${n} かいふくした！`);return true;}
- if(id==='water'){if(S.mp>=st.mmp){await msg('MPは まんたんだ。');return false;}S.items.water--;const n=Math.min(12,st.mmp-S.mp);S.mp+=n;sfx('heal');await say2(`ミオは まほうの水を のんだ！\nMPが ${n} かいふくした！`);return true;}
+ if(id==='herb'){if(S.hp>=st.mhp){await msg('HPは まんたんだ。');return false;}S.items.herb--;const n=Math.min(rnd(28,36),st.mhp-S.hp);S.hp+=n;sfx('heal');if(inBattle){BV.fx={type:'heal',t:performance.now()};popNum(n,'me heal');}await say2(`ロイは やくそうを つかった！\nHPが ${n} かいふくした！`);return true;}
+ if(id==='water'){if(S.mp>=st.mmp){await msg('MPは まんたんだ。');return false;}S.items.water--;const n=Math.min(12,st.mmp-S.mp);S.mp+=n;sfx('heal');await say2(`ロイは まほうの水を のんだ！\nMPが ${n} かいふくした！`);return true;}
  return false;
 }
 
 /* ================= EVENTS ================= */
 async function elderIntro(){
- await say('長老','おお ミオ、目が さめたか。');
+ await say('長老','おお ロイ、目が さめたか。');
  await say('長老','ゆうべ かげの王ノクスが あらわれ、\n島を まもる 星の木の 光を くだいてしもうた。');
  await say('長老','光は 3つの 星のかけらと なって\n島の どこかに ちらばったのじゃ。');
  await say('長老','西の森の おく、東の いわやまの洞窟、\nそして 花ばたけの 泉…… あやしいのは そのあたりじゃ。');
  await say('長老','かけらを 3つ そろえれば 南の 星の祠の\nとびらが ひらく。 ノクスは そこに おる。');
  await say('長老','これは たびの しきんじゃ。\n村の 道具屋で そうびを ととのえて いくがよい。');
- S.gold+=50;sfx('coin');await msg('ミオは 50ゴールドを うけとった！');
+ S.gold+=50;sfx('coin');await msg('ロイは 50ゴールドを うけとった！');
  await msg('（十字キーで いどう、Aで はなす・しらべる\n　Bで メニューを ひらけるよ）');
  S.flags.intro=true;save();
 }
@@ -619,9 +619,9 @@ async function elderTalk(){
  if(!S.flags.s3)await say('長老','南東の 花ばたけの 泉も あやしいのう。');
 }
 async function womanTalk(){
- if(S.flags.gift){await say('村の娘','むりは しないでね、ミオちゃん。');return;}
- await say('村の娘','まあ ミオちゃん、ぼうけんに でるのね。\nこれ、もっていって！');
- S.items.herb=(S.items.herb||0)+2;S.flags.gift=true;sfx('chest');await msg('ミオは やくそうを 2こ もらった！');save();
+ if(S.flags.gift){await say('村の娘','むりは しないでね、ロイくん。');return;}
+ await say('村の娘','まあ ロイくん、ぼうけんに でるのね。\nこれ、もっていって！');
+ S.items.herb=(S.items.herb||0)+2;S.flags.gift=true;sfx('chest');await msg('ロイは やくそうを 2こ もらった！');save();
 }
 async function shopTalk(){
  await say('道具屋','いらっしゃい！\nぶきも どうぐも そろってるよ。');
@@ -657,17 +657,17 @@ async function equip(id){
 async function openChest(e){
  if(S.flags[e.id]){await msg('たからばこは からっぽだ。');return;}
  S.flags[e.id]=true;sfx('chest');const g=e.get;
- if(g.gold){S.gold+=g.gold;await msg(`ミオは たからばこを あけた！\n${g.gold}ゴールドを てにいれた！`);}
- else if(g.item){S.items[g.item]=(S.items[g.item]||0)+g.n;await msg(`ミオは たからばこを あけた！\n${ITEMS[g.item].name}を ${g.n}こ てにいれた！`);}
- else if(g.eq){await msg(`ミオは たからばこを あけた！\n${EQ[g.eq].name}を てにいれた！`);await equip(g.eq);}
+ if(g.gold){S.gold+=g.gold;await msg(`ロイは たからばこを あけた！\n${g.gold}ゴールドを てにいれた！`);}
+ else if(g.item){S.items[g.item]=(S.items[g.item]||0)+g.n;await msg(`ロイは たからばこを あけた！\n${ITEMS[g.item].name}を ${g.n}こ てにいれた！`);}
+ else if(g.eq){await msg(`ロイは たからばこを あけた！\n${EQ[g.eq].name}を てにいれた！`);await equip(g.eq);}
  save();
 }
 async function getShard(){
  sfx('shard');hudUpdate();
- await msg(`ミオは 星のかけらを てにいれた！（${shards()}/3）`);
+ await msg(`ロイは 星のかけらを てにいれた！（${shards()}/3）`);
  if(shards()===3&&!S.flags.star){S.flags.star=true;await wait(250);sfx('holy');
   await msg('3つの かけらが ひとつに かさなり\nまばゆく かがやいた！');
-  await msg('ミオは じゅもん スターライトを おぼえた！');
+  await msg('ロイは じゅもん スターライトを おぼえた！');
   await msg('南の 星の祠の とびらが ひらいたようだ……');}
  save();
 }
@@ -682,7 +682,7 @@ async function kinokoTalk(){
 }
 async function golemTalk(){
  await say('ゴーレム','ゴゴゴ……\nシンニュウシャ…… ハイジョ スル……');
- if(await fight('golem')==='win'){S.flags.s2=true;await getShard();await msg('かけらの 光が ミオを つつみこんだ……');await warp('field',25,5,0);}
+ if(await fight('golem')==='win'){S.flags.s2=true;await getShard();await msg('かけらの 光が ロイを つつみこんだ……');await warp('field',25,5,0);}
 }
 async function statueTalk(){sfx('heal');S.hp=stat().mhp;S.mp=stat().mmp;await msg('めがみの像が やさしく ひかっている……\nHPと MPが ぜんかいふくした！');save();}
 async function noxTalk(){
@@ -742,15 +742,15 @@ async function battle(id){
   await msg(`${e.name}を やっつけた！`);
   if(e.exp||e.gold){S.exp+=e.exp;S.gold+=e.gold;await msg(`けいけんち ${e.exp}ポイント かくとく！\n${e.gold}ゴールドを てにいれた！`);}
   await levelCheck();
- }else if(res==='lose'){playBGM(null);sfx('lose');await msg('ミオは ちからつきた……');}
+ }else if(res==='lose'){playBGM(null);sfx('lose');await msg('ロイは ちからつきた……');}
  return res;
 }
 async function levelCheck(){
  while(S.lv<MAXLV&&S.exp>=LV[S.lv+1].exp){
   const a=LV[S.lv],b=LV[S.lv+1];S.lv++;S.hp+=b.hp-a.hp;S.mp+=b.mp-a.mp;updBStat();sfx('lvup');
-  await msg(`ミオの レベルが ${S.lv}に あがった！`);
+  await msg(`ロイの レベルが ${S.lv}に あがった！`);
   await msg(`さいだいHP +${b.hp-a.hp}　さいだいMP +${b.mp-a.mp}\nこうげき +${b.atk-a.atk}　しゅび +${b.def-a.def}　すばやさ +${b.agi-a.agi}`);
-  for(const sp of SPELLS.filter(s=>s.lv===S.lv)){sfx('magic');await msg(`ミオは じゅもん ${sp.name}を おぼえた！`);}
+  for(const sp of SPELLS.filter(s=>s.lv===S.lv)){sfx('magic');await msg(`ロイは じゅもん ${sp.name}を おぼえた！`);}
  }
 }
 async function command(e){
@@ -776,14 +776,14 @@ function hurt(d){S.hp=Math.max(0,S.hp-d);sfx('hurt');shake();BV.flash=.45;BV.fla
 async function pAct(a,e){
  const st=stat();
  if(a.type==='run'){
-  if(e.boss){await bmsg('ミオは にげだした！',{auto:600});await bmsg('しかし ボスからは にげられない！');return null;}
-  await bmsg('ミオは にげだした！',{auto:600});
+  if(e.boss){await bmsg('ロイは にげだした！',{auto:600});await bmsg('しかし ボスからは にげられない！');return null;}
+  await bmsg('ロイは にげだした！',{auto:600});
   if(Math.random()<clamp(.6+(st.agi-e.agi)*.03,.3,.95)){sfx('run');await bmsg('うまく にげきれた！',{auto:700});return 'run';}
   await bmsg('しかし まわりこまれてしまった！');return null;
  }
  if(a.type==='item'){await useItem(a.id,true);updBStat();return null;}
  if(a.type==='atk'){
-  await bmsg('ミオの こうげき！',{auto:450});sfx('swing');await wait(120);
+  await bmsg('ロイの こうげき！',{auto:450});sfx('swing');await wait(120);
   if(Math.random()<1/20){await bmsg('ミス！ ダメージを あたえられない！');return null;}
   let d;
   if(Math.random()<1/12){d=Math.round(st.atk*(1+Math.random()*.25));await bmsg('かいしんの いちげき！！',{auto:500});await hitFoe(e,d,true);}
@@ -792,8 +792,8 @@ async function pAct(a,e){
   return e.hp<=0?'win':null;
  }
  const sp=a.sp;S.mp-=sp.mp;updBStat();sfx('magic');
- await bmsg(`ミオは ${sp.name}を となえた！`,{auto:600});
- if(sp.type==='heal'){const n=Math.min(rnd(sp.pow[0],sp.pow[1])+S.lv*sp.k,st.mhp-S.hp);S.hp+=n;sfx('heal');BV.fx={type:'heal',t:performance.now()};popNum(n,'me heal');updBStat();await bmsg(`ミオの HPが ${n} かいふくした！`);return null;}
+ await bmsg(`ロイは ${sp.name}を となえた！`,{auto:600});
+ if(sp.type==='heal'){const n=Math.min(rnd(sp.pow[0],sp.pow[1])+S.lv*sp.k,st.mhp-S.hp);S.hp+=n;sfx('heal');BV.fx={type:'heal',t:performance.now()};popNum(n,'me heal');updBStat();await bmsg(`ロイの HPが ${n} かいふくした！`);return null;}
  BV.fx={type:sp.el,t:performance.now()};sfx(sp.el);await wait(520);
  let d=rnd(sp.pow[0],sp.pow[1])+S.lv*sp.k;const weak=e.weak===sp.el;if(weak)d=Math.round(d*1.5);
  await hitFoe(e,d);if(weak)await bmsg('じゃくてんを ついた！',{auto:650});
@@ -820,10 +820,10 @@ async function eAct(e){
   case 'smash':e.charge=false;await bmsg(M.smash,{auto:700});d=physDmg(atkV*1.9,st.def);break;
   default:
    await bmsg(`${e.name}の こうげき！`,{auto:500});
-   if(Math.random()<1/16){sfx('swing');await bmsg('ミオは ひらりと みを かわした！');return null;}
+   if(Math.random()<1/16){sfx('swing');await bmsg('ロイは ひらりと みを かわした！');return null;}
    d=physDmg(atkV,st.def);
  }
- hurt(d);await bmsg(`ミオは ${d}の ダメージを うけた！`);
+ hurt(d);await bmsg(`ロイは ${d}の ダメージを うけた！`);
  return S.hp<=0?'lose':null;
 }
 function renderBattle(ts){
@@ -910,6 +910,12 @@ $('#bCont').addEventListener('click',e=>{e.stopPropagation();contGame();});
 $('#bEnd').addEventListener('click',e=>{e.stopPropagation();showTitle();});
 $('#snd').addEventListener('click',()=>{audioInit();AU.on=!AU.on;$('#snd').textContent='♪ おと '+(AU.on?'ON':'OFF');if(AU.on)startSong(AU.want);else stopSong();});
 document.addEventListener('contextmenu',e=>e.preventDefault());
+// ズーム防止（ダブルタップ・ピンチ）
+let lastTouchEnd=0;
+document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTouchEnd<400){e.preventDefault();const t=e.target;if(t&&t.closest&&!t.closest('#ctrl')&&typeof t.click==='function')t.click();}lastTouchEnd=n;},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale!==undefined&&e.scale!==1))e.preventDefault();},{passive:false});
 document.addEventListener('visibilitychange',()=>{if(!AU.ctx)return;if(document.hidden)AU.ctx.suspend();else AU.ctx.resume();});
 
 /* ================= LOOP ================= */
