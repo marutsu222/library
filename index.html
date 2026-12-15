@@ -55,6 +55,76 @@
       height: 100%;
       object-fit: cover;
     }
+
+    /* ===== LINEスタンプ・ミニゲームの横並び表示 ===== */
+    .extra-content-section {
+      background: #f3f0ff;
+      padding-top: 48px;
+      padding-bottom: 56px;
+    }
+    .extra-content-section .section-heading h2 {
+      color: #493b70;
+    }
+    .free-stamp-description {
+      margin: 0 0 22px;
+      color: #655b78;
+      text-align: center;
+    }
+    .horizontal-content-track {
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 2px 14px;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+    }
+    .horizontal-content-track > * {
+      flex: 0 0 auto;
+      scroll-snap-align: start;
+    }
+    .free-stamp-link {
+      width: min(280px, 70vw);
+    }
+    .game-track {
+      justify-content: flex-start;
+    }
+    .game-card {
+      width: min(320px, 78vw);
+      overflow: hidden;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 5px 18px rgba(55, 42, 92, .12);
+      text-align: center;
+    }
+    .game-card-title {
+      display: block;
+      padding: 14px 12px;
+      color: #493b70;
+      font-weight: 900;
+      text-decoration: none;
+    }
+    .game-card iframe {
+      display: block;
+      width: 100%;
+      height: 360px;
+      border: 0;
+      background: #fff;
+    }
+    .game-open-link {
+      display: block;
+      padding: 12px;
+      color: #59468b;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    @media (min-width: 768px) {
+      .horizontal-content-track {
+        justify-content: center;
+      }
+    }
   </style>
   <link rel="stylesheet" href="./viewer.css">
   <script src="./catalog.js" defer></script>
@@ -82,8 +152,9 @@
 
       <nav id="headerMenu" class="header-menu" aria-label="メインナビゲーション">
         <a href="#books">本を探す</a>
-        <a href="#features">本を読む方法</a>
         <a href="#linestamp">LINEスタンプ</a>
+        <a href="#features">本を読む方法</a>
+        <a href="#minigame">ミニゲーム</a>
         <a href="#gallery">イラスト展示コーナー(準備中)</a>
       </nav>
     </div>
@@ -130,6 +201,52 @@
       <p id="catalogMessage" class="empty-message">書籍情報を読み込んでいます…</p>
     </section>
 
+    <dialog id="galleryLightbox" class="gallery-lightbox">
+      <button id="galleryLightboxClose" class="gallery-lightbox-close" type="button" aria-label="閉じる">×</button>
+      <figure class="gallery-lightbox-figure">
+        <img id="galleryLightboxImage" src="" alt="">
+        <figcaption id="galleryLightboxCaption"></figcaption>
+      </figure>
+    </dialog>
+  </main>
+
+
+    <!-- ===== LINEスタンプ ===== -->
+    <section class="search-section extra-content-section" id="linestamp">
+      <div class="section-heading">
+        <h2>LINEスタンプ</h2>
+      </div>
+      <p class="free-stamp-description">タップするとダウンロードページが開きます。</p>
+      <div class="horizontal-content-track" aria-label="LINEスタンプ">
+        <a class="free-stamp-link" href="https://marutsu222.github.io/library/assets/stamp/1.jpg" target="_blank" rel="noopener">
+          <img src="https://marutsu222.github.io/library/assets/stamp/1.jpg" alt="LINEスタンプ" loading="lazy" decoding="async">
+        </a>
+      </div>
+    </section>
+
+    <!-- ===== ミニゲーム ===== -->
+    <section class="search-section extra-content-section minigame-section" id="minigame">
+      <div class="section-heading">
+        <h2>ミニゲーム</h2>
+      </div>
+      <p class="free-stamp-description">気になるゲームをタップして遊んでみてください♪</p>
+      <div class="horizontal-content-track game-track" aria-label="ミニゲーム">
+        <article class="game-card">
+          <a class="game-card-title" href="https://marutsu222.github.io/library/game/christmas" target="_blank" rel="noopener">クリスマスプレゼント集め</a>
+          <iframe
+            src="https://marutsu222.github.io/library/game/christmas"
+            title="クリスマスプレゼント集めゲーム"
+            loading="lazy"
+            allow="fullscreen"
+            referrerpolicy="strict-origin-when-cross-origin">
+          </iframe>
+          <a class="game-open-link" href="https://marutsu222.github.io/library/game/christmas" target="_blank" rel="noopener">別画面で遊ぶ ↗</a>
+        </article>
+      </div>
+    </section>
+
+
+
     <!-- ===== 本を読む方法：説明＋GIF横スライド ===== -->
     <section class="features" id="features">
       <div class="section-heading light">
@@ -150,27 +267,6 @@
       </div>
     </section>
 
-
-    <dialog id="galleryLightbox" class="gallery-lightbox">
-      <button id="galleryLightboxClose" class="gallery-lightbox-close" type="button" aria-label="閉じる">×</button>
-      <figure class="gallery-lightbox-figure">
-        <img id="galleryLightboxImage" src="" alt="">
-        <figcaption id="galleryLightboxCaption"></figcaption>
-      </figure>
-    </dialog>
-  </main>
-
-
-    <!-- ===== 無料LINEスタンプ配布コーナー ===== -->
-    <section class="search-section" id="linestamp">
-      <div class="section-heading">
-        <h2>LINEスタンプ
-        </h2>
-      </div>
-<p class="free-stamp-description">タップするとダウンロードページが開きます。</p>      <a class="free-stamp-link">
-        <img src="https://marutsu222.github.io/library/assets/stamp/1.jpg" alt="" loading="lazy" decoding="async">
-      </a>
-    </section>
 
   <footer><div><strong>心情ライブラリ</strong></div><small>© 2026 吉田家庭氏族教会</small></footer>
   <script>
