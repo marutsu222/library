@@ -64,8 +64,9 @@ canvas{display:block;width:100%;aspect-ratio:3/4;max-height:72vh}
 <section class="band game">
   <div class="wrap">
     <div class="head">
-      <h1>サンタの袋キャッチ</h1>
-      <p>15点集めたらクリア！石炭は3つでアウト</p>
+      <h1>サンタさんのお手伝い</h1>
+      <p>サンタさんのリュックを左右に動かして<br>
+        プレゼントを集めよう。<br>15点集めたらクリア！</p>
     </div>
     <div class="frame" id="frame">
       <canvas id="cv"></canvas>
@@ -77,19 +78,19 @@ canvas{display:block;width:100%;aspect-ratio:3/4;max-height:72vh}
           <div class="big">あそびかた</div>
           <div class="rules">
             <div><svg viewBox="0 0 40 40"><rect x="7" y="14" width="26" height="22" rx="3" fill="#d7263d"/><rect x="4" y="9" width="32" height="8" rx="2" fill="#e8475c"/><rect x="17" y="9" width="6" height="27" fill="#f4c54b"/></svg>プレゼント<br>+1</div>
-            <div><svg viewBox="0 0 40 40"><rect x="7" y="14" width="26" height="22" rx="3" fill="#f4c54b"/><rect x="4" y="9" width="32" height="8" rx="2" fill="#ffd96e"/><rect x="17" y="9" width="6" height="27" fill="#d7263d"/></svg>金の箱<br>+3</div>
-            <div><svg viewBox="0 0 40 40"><path d="M6 24L11 13L22 8L33 14L36 26L28 35L13 35Z" fill="#1c1c20"/><path d="M11 13L22 8L24 19L14 21Z" fill="#4a4a52"/><path d="M24 19L33 14L36 26Z" fill="#33333a"/><path d="M14 21L24 19L28 35L13 35Z" fill="#26262b"/><path d="M17 12l1.5 3 3 .5-3 .5-1.5 3-1.5-3-3-.5 3-.5z" fill="#fff"/></svg>石炭<br>3つでアウト</div>
+            <div><svg viewBox="0 0 40 40"><rect x="7" y="14" width="26" height="22" rx="3" fill="#f4c54b"/><rect x="4" y="9" width="32" height="8" rx="2" fill="#ffd96e"/><rect x="17" y="9" width="6" height="27" fill="#d7263d"/></svg>金のプレゼント<br>+3</div>
+            <div><svg viewBox="0 0 40 40"><path d="M6 24L11 13L22 8L33 14L36 26L28 35L13 35Z" fill="#1c1c20"/><path d="M11 13L22 8L24 19L14 21Z" fill="#4a4a52"/><path d="M24 19L33 14L36 26Z" fill="#33333a"/><path d="M14 21L24 19L28 35L13 35Z" fill="#26262b"/><path d="M17 12l1.5 3 3 .5-3 .5-1.5 3-1.5-3-3-.5 3-.5z" fill="#fff"/></svg>石炭<br>※3つ取ったらアウト</div>
           </div>
-          <p>指でなぞるか ← → キーで袋を動かします。<br>15点でクリア！石炭を3つ取るとアウト。</p>
-          <label for="name">あなたの名前</label>
-          <input id="name" autocomplete="nickname" placeholder="例：つる" maxlength="20">
+          <p>スマホ：指でなぞる<br>パソコン：← → キー<br></p>
+          <label for="name">お名前</label>
+          <input id="name" autocomplete="nickname" placeholder="例：はなこ" maxlength="20">
           <button id="go">スタート</button>
         </div>
       </div>
 
       <div class="over" id="o-fail" hidden>
         <div class="panel">
-          <div class="big">おしい！</div>
+          <div class="big">袋が破れちゃった！</div>
           <p id="failmsg"></p>
           <button id="retry">もう一度挑戦</button>
         </div>
@@ -127,20 +128,6 @@ canvas{display:block;width:100%;aspect-ratio:3/4;max-height:72vh}
     </div>
   </div>
 </section>
-
-<section class="band info">
-  <div class="wrap cols">
-    <div>
-      <h2>オンラインでの遊び方</h2>
-      <ol class="steps">
-        <li><b>1.</b> 主催者がこのページのリンクを参加者に送る</li>
-        <li><b>2.</b> 各自が自分のスマホやPCで名前を入れて挑戦</li>
-        <li><b>3.</b> 15点でクリア。「イラストを保存」で画像を保存して、チャットに貼る</li>
-      </ol>
-    </div>
-  </div>
-</section>
-
 <script>
 {
 const GOAL=15, LIVES=3;
@@ -249,7 +236,7 @@ function begin(){
 }
 function end(){
   run=false;items=[];draw();
-  if(score<GOAL){$('failmsg').textContent=`石炭を3つ取ってしまいました（${score}点）。あと ${GOAL-score} 点！もう一度挑戦しよう`;$('o-fail').hidden=false;$('retry').focus();return}
+  if(score<GOAL){$('failmsg').textContent=`石炭を3つ取ってしまいました。ただいまの記録は ${GOAL-score} 点！`;$('o-fail').hidden=false;$('retry').focus();return}
   const n=$('name').value.trim()||'あなた';
   $('winwho').textContent=`${n} さん ${score}点でクリア！`;
   $('o-win').hidden=false;$('hint').textContent='';$('save').focus();makePng(n);
