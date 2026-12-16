@@ -16,6 +16,15 @@
     "bookData": "./books/daijojishi_002/book.json"
   },  
   {
+    "id": "daijojishi_003",
+    "title": "韓民族選民大叙事詩 第3話「東西に分かれたセム族」",
+    "category": ["大叙事詩"],
+    "publishedAt": "2026-12-15",
+    "cover": "./books/daijojishi_003/cover.png",
+    "bookData": "./books/daijojishi_003/book.json"
+  },  
+  
+  {
     "id": "magazine_001",
     "title": "Youth 2025年まとめ",
     "category": ["Youth", "4コマ"],
