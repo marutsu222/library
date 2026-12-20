@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>サンタの袋キャッチ</title>
+<link rel="artifact-thumbnail" href="thumb.png">
 <meta name="claude:search" content="クリスマスのプチゲーム。雪の夜空から落ちてくるプレゼントをサンタの袋で受け止め、石炭はよける。時間制限はなく、15点取るとイラスト付きのメリークリスマスの画面が出て、石炭を3つ取るとアウトでもう一度挑戦。スマホでもPCでも遊べるキャッチゲーム、落ちものゲーム。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
@@ -25,7 +26,7 @@ input{font:16px "Zen Maru Gothic",sans-serif;min-height:48px;border-radius:14px;
 
 .game{background:linear-gradient(#051a14,var(--bg))}
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 20px;margin-bottom:16px}
-.head p{margin:0;color:var(--mute)}
+.head p{margin:0;color:var(--mute)}.snd{min-height:40px;padding:0 16px;font-size:15px;order:3}
 .frame{position:relative;max-width:560px;margin:0 auto;border-radius:26px;overflow:hidden;border:6px solid var(--red);box-shadow:0 0 0 4px var(--gold),0 18px 40px #0008;background:#0a2a3a;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas{display:block;width:100%;aspect-ratio:3/4;max-height:72vh}
 .hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;padding:10px 14px;pointer-events:none;font-family:"Mochiy Pop One",sans-serif;font-size:clamp(17px,3.6vw,22px);text-shadow:0 2px 0 #0008}
@@ -203,7 +204,7 @@ function loop(now){
   spawnT-=dt;if(spawnT<=0){spawn();spawnT=.45+Math.random()*.15}
   const catchY=.8, hw=.085;
   for(const it of items){it.y+=it.v*dt;it.r+=it.vr*dt;
-    if(!it.hit&&it.y>catchY&&it.y<catchY+.07&&Math.abs(it.x-sack.x)<hw){it.hit=1;if(it.k==='coal'){bombs++;shake=.4;navigator.vibrate?.(120);pops.push({x:it.x,y:catchY-.04,t:'ゴツン！',bad:1,a:1})}else{const v=it.k==='gold'?3:1;score+=v;pops.push({x:it.x,y:catchY-.04,t:'+'+v,a:1})}}}
+    if(!it.hit&&it.y>catchY&&it.y<catchY+.07&&Math.abs(it.x-sack.x)<hw){it.hit=1;if(it.k==='coal'){sfx('coal');bombs++;shake=.4;navigator.vibrate?.(120);pops.push({x:it.x,y:catchY-.04,t:'ゴツン！',bad:1,a:1})}else{const v=it.k==='gold'?3:1;sfx(it.k);score+=v;pops.push({x:it.x,y:catchY-.04,t:'+'+v,a:1})}}}
   items=items.filter(i=>!i.hit&&i.y<1.05);
   for(const p of pops){p.y-=.12*dt;p.a-=1.4*dt}pops=pops.filter(p=>p.a>0);
   shake=Math.max(0,shake-dt);
@@ -213,7 +214,7 @@ function loop(now){
 }
 function begin(){
   const n=$('name').value.trim();try{localStorage.setItem('xmas-catch-name',n)}catch(e){}
-  for(const id of ['o-start','o-fail','o-win'])$(id).hidden=true;document.body.classList.remove('won');
+  for(const id of ['o-start','o-fail','o-win'])$(id).hidden=true;won=false;startBgm();document.body.classList.remove('won');
   items=[];pops=[];score=0;bombs=0;sack.x=sack.tx=.5;spawnT=.3;run=true;
   last=t0=performance.now();hud();requestAnimationFrame(loop);
 }
@@ -223,13 +224,74 @@ function end(){
   const n=$('name').value.trim()||'あなた';
   $('winwho').textContent=`${score}点クリア！`;
   $('xm').innerHTML=(n==='あなた'?'':`<span>${n.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}さん</span> `)+'<span>メリークリスマス！</span>';
-  document.body.classList.add('won');$('o-win').hidden=false;$('hint').textContent='';$('save').focus();makePng(n);
+  stopBgm();sfx('clear');document.body.classList.add('won');$('o-win').hidden=false;$('hint').textContent='';$('save').focus();makePng(n);
 }
 function toX(e){const r=cv.getBoundingClientRect();sack.tx=(e.clientX-r.left)/r.width}
 cv.addEventListener('pointerdown',e=>{toX(e);cv.setPointerCapture?.(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(run&&(e.pointerType==='mouse'||e.buttons))toX(e)});
 addEventListener('keydown',e=>{if(run&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){keys[e.key]=1;e.preventDefault()}});
 addEventListener('keyup',e=>{keys[e.key]=0});
+/* ---- sound ----
+   Sounds are rendered once into WAV files and played with <audio> elements.
+   On iPhone, <audio> plays even when the silent switch is on (Web Audio does not). */
+let won=false,ready=false,unlocked=false,bgmEl=null;const POOL={};
+const mf=m=>440*2**((m-69)/12);
+function tone(c,f,t,d,type,vol,f2){
+  const o=c.createOscillator(),g=c.createGain();o.type=type||'triangle';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.2,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05);
+}
+const SR=22050;
+// melody: [midi, beats] (traditional "Jingle Bells" chorus, public domain)
+const MEL=[[76,1],[76,1],[76,2],[76,1],[76,1],[76,2],[76,1],[79,1],[72,1.5],[74,.5],[76,4],
+ [77,1],[77,1],[77,1.5],[77,.5],[77,1],[76,1],[76,1],[76,.5],[76,.5],[76,1],[74,1],[74,1],[76,1],[74,2],[79,2],
+ [76,1],[76,1],[76,2],[76,1],[76,1],[76,2],[76,1],[79,1],[72,1.5],[74,.5],[76,4],
+ [77,1],[77,1],[77,1.5],[77,.5],[77,1],[76,1],[76,1],[76,.5],[76,.5],[79,1],[79,1],[77,1],[74,1],[72,4]];
+const BASS=[48,48,48,48, 53,48,50,43, 48,48,48,48, 53,48,43,48];
+const BEAT=60/168, LOOP=64*BEAT;
+const SOUNDS={
+  bgm:[LOOP,c=>{let b=0;for(const [m,d] of MEL){const t=b*BEAT;tone(c,mf(m),t,d*BEAT*.9,'triangle',.11);tone(c,mf(m)*2,t,.25,'sine',.035);b+=d}
+    BASS.forEach((m,i)=>{tone(c,mf(m),i*4*BEAT,1.6*BEAT,'sine',.1);tone(c,mf(m+7),(i*4+2)*BEAT,1.6*BEAT,'sine',.1)})}],
+  gift:[.3,c=>{tone(c,1047,0,.12,'square',.08);tone(c,1568,.06,.16,'square',.08)}],
+  gold:[.5,c=>{[1047,1319,1568,2093].forEach((f,i)=>{tone(c,f,i*.05,.25,'triangle',.22);tone(c,f*2,i*.05,.15,'sine',.06)})}],
+  coal:[.4,c=>{tone(c,140,0,.3,'sawtooth',.25,45);tone(c,90,0,.25,'square',.12,40)}],
+  clear:[2.1,c=>{[72,76,79,84].forEach((m,i)=>tone(c,mf(m),i*.1,.3,'square',.09));[72,76,79,84].forEach(m=>{tone(c,mf(m),.45,1.4,'triangle',.14);tone(c,mf(m+12),.45,.8,'sine',.04)})}],
+};
+function wav(buf){
+  const d=buf.getChannelData(0),n=d.length,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,SR,true);v.setUint32(28,SR*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);
+  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}));
+}
+async function renderAll(){
+  const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!O)return;
+  for(const [k,[len,fn]] of Object.entries(SOUNDS)){
+    const c=new O(1,Math.ceil(len*SR),SR);fn(c);
+    const buf=await new Promise((res,rej)=>{const r=c.startRendering(res);if(r&&r.then)r.then(res,rej)});
+    const url=wav(buf), n=k==='bgm'||k==='clear'?1:4;
+    POOL[k]={i:0,els:Array.from({length:n},()=>{const a=new Audio(url);a.preload='auto';a.setAttribute('playsinline','');return a})};
+  }
+  bgmEl=POOL.bgm.els[0];bgmEl.loop=true;bgmEl.volume=.8;
+  ready=true;tryBgm();
+}
+function sfx(k){const p=POOL[k];if(!p)return;const a=p.els[p.i++%p.els.length];try{a.currentTime=0;a.play().catch(()=>{})}catch(e){}}
+function tryBgm(){if(!bgmEl||won||!bgmEl.paused)return;bgmEl.play().then(()=>{unlocked=true}).catch(()=>{})}
+function startBgm(){tryBgm()}
+function stopBgm(){won=true;if(bgmEl){bgmEl.pause();bgmEl.currentTime=0}}
+function firstTouch(){
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  if(!ready)return;
+  if(!unlocked){ // let every sound element play once inside this tap so later calls are allowed
+    for(const k of ['gift','gold','coal','clear'])for(const a of POOL[k].els){a.muted=true;a.play().then(()=>{a.pause();a.currentTime=0;a.muted=false}).catch(()=>{a.muted=false})}
+  }
+  tryBgm();
+  if(unlocked)for(const ev of EVS)removeEventListener(ev,firstTouch,{capture:true});
+}
+const EVS=['pointerdown','pointerup','touchstart','touchend','mousedown','click','keydown'];
+for(const ev of EVS)addEventListener(ev,firstTouch,{passive:true,capture:true});
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+renderAll();
 $('go').addEventListener('click',begin);
 $('name').addEventListener('keydown',e=>{if(e.key==='Enter')begin()});
 $('retry').addEventListener('click',begin);
