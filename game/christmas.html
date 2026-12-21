@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>サンタの袋キャッチ</title>
+<link rel="artifact-thumbnail" href="thumb.png">
 <meta name="claude:search" content="クリスマスのプチゲーム。雪の夜空から落ちてくるプレゼントをサンタの袋で受け止め、石炭はよける。時間制限はなく、15点取るとイラスト付きのメリークリスマスの画面が出て、石炭を3つ取るとアウトでもう一度挑戦。スマホでもPCでも遊べるキャッチゲーム、落ちものゲーム。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
@@ -126,22 +127,26 @@ const flakes=Array.from({length:40},()=>({x:Math.random(),y:Math.random(),s:Math
 let sack={x:.5,tx:.5}, items=[], pops=[], score=0, t0=0, bombs=0, run=false, spawnT=0, shake=0, last=0, keys={};
 
 function roundRect(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)}
+let bgC=null,bgW=0,bgH=0;
+function buildBg(){
+  bgC=document.createElement('canvas');bgC.width=Math.max(1,W*dpr);bgC.height=Math.max(1,H*dpr);bgW=W;bgH=H;
+  const c=bgC.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#071a2e');g.addColorStop(1,'#1b4a63');
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.fillStyle='#fff';for(const s of stars){c.globalAlpha=.4+.6*((s.x*97)%1);c.beginPath();c.arc(s.x*W,s.y*H,s.r,0,7);c.fill()}
+  c.globalAlpha=1;
+  c.fillStyle='#fdf3d0';c.beginPath();c.arc(W*.82,H*.16,W*.07,0,7);c.fill();
+  c.fillStyle='#071a2e';c.beginPath();c.arc(W*.85,H*.14,W*.065,0,7);c.fill();
+  c.fillStyle='#2c5f78';c.beginPath();c.moveTo(0,H*.86);c.quadraticCurveTo(W*.25,H*.76,W*.5,H*.85);c.quadraticCurveTo(W*.75,H*.78,W,H*.84);c.lineTo(W,H);c.lineTo(0,H);c.fill();
+  for(const [tx,ts] of [[.1,1],[.22,.7],[.78,.8],[.92,1.1]]){const b=H*.88,h=H*.14*ts,w=h*.55;c.fillStyle='#0f4a36';c.beginPath();c.moveTo(tx*W,b-h);c.lineTo(tx*W+w/2,b);c.lineTo(tx*W-w/2,b);c.fill();c.fillStyle='#0a3828';c.beginPath();c.moveTo(tx*W,b-h);c.lineTo(tx*W+w/2,b);c.lineTo(tx*W+w*.1,b);c.fill()}
+  c.fillStyle='#eef6fb';c.beginPath();c.moveTo(0,H*.9);c.quadraticCurveTo(W*.5,H*.86,W,H*.9);c.lineTo(W,H);c.lineTo(0,H);c.fill();
+}
 function drawBg(dt){
-  const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#071a2e');g.addColorStop(1,'#1b4a63');
-  cx.fillStyle=g;cx.fillRect(0,0,W,H);
-  cx.fillStyle='#fff';for(const s of stars){cx.globalAlpha=.5+.5*Math.sin(performance.now()/700+s.x*50);cx.beginPath();cx.arc(s.x*W,s.y*H,s.r,0,7);cx.fill()}
-  cx.globalAlpha=1;
-  // moon
-  cx.fillStyle='#fdf3d0';cx.beginPath();cx.arc(W*.82,H*.16,W*.07,0,7);cx.fill();
-  cx.fillStyle='#071a2e';cx.beginPath();cx.arc(W*.85,H*.14,W*.065,0,7);cx.fill();
-  // far hills
-  cx.fillStyle='#2c5f78';cx.beginPath();cx.moveTo(0,H*.86);cx.quadraticCurveTo(W*.25,H*.76,W*.5,H*.85);cx.quadraticCurveTo(W*.75,H*.78,W,H*.84);cx.lineTo(W,H);cx.lineTo(0,H);cx.fill();
-  // trees
-  for(const [tx,ts] of [[.1,1],[.22,.7],[.78,.8],[.92,1.1]]){const b=H*.88,h=H*.14*ts,w=h*.55;cx.fillStyle='#0f4a36';cx.beginPath();cx.moveTo(tx*W,b-h);cx.lineTo(tx*W+w/2,b);cx.lineTo(tx*W-w/2,b);cx.fill();cx.fillStyle='#0a3828';cx.beginPath();cx.moveTo(tx*W,b-h);cx.lineTo(tx*W+w/2,b);cx.lineTo(tx*W+w*.1,b);cx.fill()}
-  // snow ground
-  cx.fillStyle='#eef6fb';cx.beginPath();cx.moveTo(0,H*.9);cx.quadraticCurveTo(W*.5,H*.86,W,H*.9);cx.lineTo(W,H);cx.lineTo(0,H);cx.fill();
-  cx.fillStyle='#fff';for(const f of flakes){f.y+=f.s*dt;if(f.y>1)f.y=0;cx.globalAlpha=.7;cx.beginPath();cx.arc((f.x+Math.sin(f.y*6)*.02)*W,f.y*H,f.r,0,7);cx.fill()}
-  cx.globalAlpha=1;
+  if(!bgC||bgW!==W||bgH!==H)buildBg();
+  cx.drawImage(bgC,0,0,W,H);
+  cx.fillStyle='rgba(255,255,255,.7)';cx.beginPath();
+  for(const f of flakes){f.y+=f.s*dt;if(f.y>1)f.y=0;const x=(f.x+Math.sin(f.y*6)*.02)*W,y=f.y*H;cx.moveTo(x+f.r,y);cx.arc(x,y,f.r,0,7)}
+  cx.fill();
 }
 function drawGift(x,y,s,gold,rot){
   cx.save();cx.translate(x,y);cx.rotate(rot);
@@ -185,7 +190,9 @@ function draw(dt=0){
   for(const p of pops){cx.globalAlpha=Math.max(0,p.a);cx.fillStyle=p.bad?'#ff6b7d':'#f4c54b';cx.fillText(p.t,p.x*W,p.y*H)}
   cx.globalAlpha=1;cx.restore();
 }
+let hudKey='';
 function hud(){
+  const k=score+'/'+bombs;if(k===hudKey)return;hudKey=k;
   $('score').textContent=`${score} / ${GOAL}`;$('time').textContent=`石炭 ${bombs} / ${LIVES}`;
   $('prog').style.width=Math.min(100,score/GOAL*100)+'%';
 }
@@ -212,8 +219,8 @@ function loop(now){
 }
 function begin(){
   const n=$('name').value.trim();try{localStorage.setItem('xmas-catch-name',n)}catch(e){}
-  for(const id of ['o-start','o-fail','o-win'])$(id).hidden=true;won=false;audioInit();startBgm();document.body.classList.remove('won');
-  items=[];pops=[];score=0;bombs=0;sack.x=sack.tx=.5;spawnT=.3;run=true;
+  for(const id of ['o-start','o-fail','o-win'])$(id).hidden=true;won=false;firstTouch();document.body.classList.remove('won');
+  items=[];pops=[];score=0;bombs=0;hudKey='';sack.x=sack.tx=.5;spawnT=.3;run=true;
   last=t0=performance.now();hud();requestAnimationFrame(loop);
 }
 function end(){
@@ -222,94 +229,105 @@ function end(){
   const n=$('name').value.trim()||'あなた';
   $('winwho').textContent=`${score}点クリア！`;
   $('xm').innerHTML=(n==='あなた'?'':`<span>${n.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}さん</span> `)+'<span>メリークリスマス！</span>';
-  stopBgm();sfx('clear');document.body.classList.add('won');$('o-win').hidden=false;$('hint').textContent='';$('save').focus();makePng(n);
+  stopBgm();sfx('clear');document.body.classList.add('won');$('o-win').hidden=false;$('hint').textContent='';$('again').focus();
 }
 function toX(e){const r=cv.getBoundingClientRect();sack.tx=(e.clientX-r.left)/r.width}
 cv.addEventListener('pointerdown',e=>{toX(e);cv.setPointerCapture?.(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(run&&(e.pointerType==='mouse'||e.buttons))toX(e)});
 addEventListener('keydown',e=>{if(run&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){keys[e.key]=1;e.preventDefault()}});
 addEventListener('keyup',e=>{keys[e.key]=0});
-/* ---- sound ---- */
-let AC=null,master=null,bgmBus=null,bgmTimer=null,bgmIdx=0,bgmT=0,unlockEl=null,muted=false,won=false;
-function silentWav(){
-  const n=4000,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
-  w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
-  v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
-  for(let i=0;i<n;i++)v.setUint8(44+i,128);
-  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}));
+/* ---- sound ----
+   BGM is rendered once into a WAV and played by an <audio> element: it plays even with
+   the iPhone silent switch on, and costs nothing per frame. Pickup sounds use Web Audio
+   buffers so they fire instantly; the clear fanfare is another <audio> element. */
+let won=false,AC=null,bgmEl=null,clearEl=null,clearOk=false,ready=false;const BUF={};
+const mf=m=>440*2**((m-69)/12), SR=44100, BEAT=60/168;
+const NOISE=new WeakMap();
+function noiseBuf(c){let b=NOISE.get(c);if(!b){b=c.createBuffer(1,SR,SR);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;NOISE.set(c,b)}return b}
+function tone(c,out,f,t,d,type,vol,f2,lp){
+  const o=c.createOscillator(),g=c.createGain();o.type=type||'triangle';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.2,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  if(lp){const fl=c.createBiquadFilter();fl.type='lowpass';fl.frequency.value=lp;o.connect(fl);fl.connect(g)}else o.connect(g);
+  g.connect(out);o.start(t);o.stop(t+d+.05);
 }
-function audioInit(){
-  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-  try{if(!unlockEl){unlockEl=new Audio(silentWav());unlockEl.loop=true;unlockEl.setAttribute('playsinline','')}unlockEl.play().catch(()=>{})}catch(e){}
-  if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;AC=new C();master=AC.createGain();master.gain.value=muted?0:.8;master.connect(AC.destination)}
-  if(AC.state!=='running')AC.resume().catch(()=>{});
-  return true;
-}
-const mf=m=>440*2**((m-69)/12);
-function tone(f,t,d,type,vol,out,f2){
-  const o=AC.createOscillator(),g=AC.createGain();o.type=type||'triangle';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.2,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-  o.connect(g);g.connect(out||master);o.start(t);o.stop(t+d+.05);
-}
-function sfx(k){
-  if(!AC)return;const t=AC.currentTime+.01;
-  if(k==='gift'){tone(1047,t,.12,'square',.08);tone(1568,t+.06,.16,'square',.08)}
-  else if(k==='gold'){[1047,1319,1568,2093].forEach((f,i)=>{tone(f,t+i*.05,.25,'triangle',.22);tone(f*2,t+i*.05,.15,'sine',.06)})}
-  else if(k==='coal'){tone(140,t,.3,'sawtooth',.25,null,45);tone(90,t,.25,'square',.12,null,40)}
-  else if(k==='clear'){[72,76,79,84].forEach((m,i)=>tone(mf(m),t+i*.1,.3,'square',.09));[72,76,79,84].forEach(m=>{tone(mf(m),t+.45,1.4,'triangle',.14);tone(mf(m+12),t+.45,.8,'sine',.04)})}
+function hiss(c,out,t,d,vol,type,freq){
+  const b=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();b.buffer=noiseBuf(c);b.loop=true;fl.type=type;fl.frequency.value=freq;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);b.connect(fl);fl.connect(g);g.connect(out);b.start(t);b.stop(t+d+.02);
 }
 // melody: [midi, beats] (traditional "Jingle Bells" chorus, public domain)
 const MEL=[[76,1],[76,1],[76,2],[76,1],[76,1],[76,2],[76,1],[79,1],[72,1.5],[74,.5],[76,4],
  [77,1],[77,1],[77,1.5],[77,.5],[77,1],[76,1],[76,1],[76,.5],[76,.5],[76,1],[74,1],[74,1],[76,1],[74,2],[79,2],
  [76,1],[76,1],[76,2],[76,1],[76,1],[76,2],[76,1],[79,1],[72,1.5],[74,.5],[76,4],
  [77,1],[77,1],[77,1.5],[77,.5],[77,1],[76,1],[76,1],[76,.5],[76,.5],[79,1],[79,1],[77,1],[74,1],[72,4]];
-const BASS=[48,48,48,48, 53,48,50,43, 48,48,48,48, 53,48,43,48];
-const EV=[];{let b=0;for(const [m,d] of MEL){EV.push({b,f:mf(m),d,mel:1});b+=d}BASS.forEach((m,i)=>{EV.push({b:i*4,f:mf(m),d:1.6},{b:i*4+2,f:mf(m+7),d:1.6})});EV.sort((a,c)=>a.b-c.b)}
-const LOOP=64, BEAT=60/168;
-function bgmTick(){
-  if(!AC)return;
-  while(bgmT+EV[bgmIdx].b*BEAT<AC.currentTime+.25){
-    const e=EV[bgmIdx],t=bgmT+e.b*BEAT;
-    if(t<AC.currentTime-.05){}else if(e.mel){tone(e.f,t,e.d*BEAT*.9,'triangle',.16,bgmBus);tone(e.f*2,t,.25,'sine',.05,bgmBus)}
-    else tone(e.f,t,e.d*BEAT*.8,'sine',.14,bgmBus);
-    if(++bgmIdx>=EV.length){bgmIdx=0;bgmT+=LOOP*BEAT}
+// one chord per bar: [bass root, chord tones]
+const C_=[48,[60,64,67]],F_=[53,[60,65,69]],D_=[50,[62,66,69]],G_=[43,[59,62,67]];
+const BARS=[C_,C_,C_,C_,F_,C_,D_,G_,C_,C_,C_,C_,F_,C_,G_,C_];
+const LOOP=BARS.length*4*BEAT;
+function bgm(c,out){
+  let b=0;for(const [m,d] of MEL){const t=b*BEAT;   // lead: filtered square + soft triangle double
+    tone(c,out,mf(m),t,d*BEAT*.92,'square',.07,null,2600);tone(c,out,mf(m),t,d*BEAT*.92,'triangle',.08);tone(c,out,mf(m+12),t,.2,'sine',.03);b+=d}
+  BARS.forEach(([root,ch],bar)=>{const t0=bar*4*BEAT;
+    [root,root+7,root+12,root+7].forEach((m,i)=>tone(c,out,mf(m),t0+i*BEAT,BEAT*.85,'triangle',.22));          // bass
+    for(let i=0;i<8;i++)tone(c,out,mf(ch[i%3]+12),t0+i*BEAT/2,.14,'square',.022,null,3500);                     // arpeggio
+    ch.forEach(m=>tone(c,out,mf(m),t0,4*BEAT*.95,'sine',.035));                                                 // pad
+    for(let i=0;i<4;i++){const t=t0+i*BEAT;
+      if(i%2===0)tone(c,out,150,t,.18,'sine',.5,45);else hiss(c,out,t,.12,.22,'bandpass',1800);              // kick / snare
+      hiss(c,out,t,.05,.05,'highpass',7000);hiss(c,out,t+BEAT/2,.09,.09,'highpass',6500);}                     // sleigh bells
+  });
+}
+const SOUNDS={
+  bgm:[LOOP,bgm],
+  gift:[.3,(c,o)=>{tone(c,o,1047,0,.12,'triangle',.25);tone(c,o,1568,.06,.16,'triangle',.25)}],
+  gold:[.5,(c,o)=>{[1047,1319,1568,2093].forEach((f,i)=>{tone(c,o,f,i*.05,.25,'triangle',.22);tone(c,o,f*2,i*.05,.15,'sine',.06)})}],
+  coal:[.4,(c,o)=>{tone(c,o,160,0,.3,'triangle',.45,50);tone(c,o,90,0,.25,'sine',.35,40)}],
+  clear:[2.1,(c,o)=>{[72,76,79,84].forEach((m,i)=>tone(c,o,mf(m),i*.1,.3,'triangle',.2));[72,76,79,84].forEach(m=>{tone(c,o,mf(m),.45,1.4,'triangle',.14);tone(c,o,mf(m+12),.45,.8,'sine',.04)})}],
+};
+function wav(buf){
+  const d=buf.getChannelData(0),n=d.length,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,SR,true);v.setUint32(28,SR*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);
+  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}));
+}
+async function renderAll(){
+  const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!O)return;
+  for(const [k,[len,fn]] of Object.entries(SOUNDS)){
+    const c=new O(1,Math.ceil(len*SR),SR),comp=c.createDynamicsCompressor(),g=c.createGain();
+    g.gain.value=k==='bgm'?.75:1;g.connect(comp);comp.connect(c.destination);fn(c,g);
+    BUF[k]=await new Promise((res,rej)=>{c.oncomplete=e=>res(e.renderedBuffer);const r=c.startRendering();if(r&&r.then)r.then(res,rej)});
   }
+  bgmEl=new Audio(wav(BUF.bgm));bgmEl.loop=true;bgmEl.setAttribute('playsinline','');
+  clearEl=new Audio(wav(BUF.clear));clearEl.setAttribute('playsinline','');
+  ready=true;startBgm();
 }
-function startBgm(){
-  if(!AC||bgmTimer||won)return;
-  bgmBus=AC.createGain();bgmBus.gain.value=.55;bgmBus.connect(master);
-  bgmIdx=0;bgmT=AC.currentTime+.1;bgmTimer=setInterval(bgmTick,60);bgmTick();
+function sfx(k){
+  if(k==='clear'){if(clearEl){clearEl.currentTime=0;clearEl.play().catch(()=>{})}return}
+  if(!AC||!BUF[k])return;
+  const s=AC.createBufferSource();s.buffer=BUF[k];s.connect(AC.destination);s.start();
 }
-function stopBgm(){
-  won=true;if(!bgmTimer)return;clearInterval(bgmTimer);bgmTimer=null;
-  const g=bgmBus;try{g.gain.setTargetAtTime(.0001,AC.currentTime,.05);setTimeout(()=>g.disconnect(),400)}catch(e){}
+function startBgm(){if(bgmEl&&!won&&bgmEl.paused)bgmEl.play().catch(()=>{})}
+function stopBgm(){won=true;if(bgmEl){bgmEl.pause();bgmEl.currentTime=0}}
+const EVS=['pointerdown','pointerup','touchstart','touchend','mousedown','click','keydown'];
+function firstTouch(){
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}
+  if(AC&&AC.state!=='running')AC.resume().catch(()=>{});
+  if(!ready)return;
+  if(!clearOk){clearOk=true;clearEl.muted=true;clearEl.play().then(()=>{clearEl.pause();clearEl.currentTime=0;clearEl.muted=false}).catch(()=>{clearEl.muted=false;clearOk=false})}
+  startBgm();
+  if(AC&&AC.state==='running'&&!bgmEl.paused)for(const ev of EVS)removeEventListener(ev,firstTouch,{capture:true});
 }
-function firstTouch(){if(audioInit())startBgm();if(AC&&AC.state==='running'&&!unlockEl.paused)for(const ev of ['pointerdown','pointerup','touchstart','touchend','mousedown','click','keydown'])removeEventListener(ev,firstTouch,{capture:true})}
-for(const ev of ['pointerdown','pointerup','touchstart','touchend','mousedown','click','keydown'])addEventListener(ev,firstTouch,{passive:true,capture:true});
-// try right away (works where the browser already allows sound for this page)
-if(audioInit())startBgm();
+for(const ev of EVS)addEventListener(ev,firstTouch,{passive:true,capture:true});
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+renderAll().catch(()=>{});
 $('go').addEventListener('click',begin);
 $('name').addEventListener('keydown',e=>{if(e.key==='Enter')begin()});
 $('retry').addEventListener('click',begin);
 $('again').addEventListener('click',begin);
-let pngBlob=null, dl=null;
-window.claude?.use?.('downloads').then(d=>{dl=d}).catch(()=>{});
-function makePng(){
-  const d=$('winimg').src.split(',')[1], bin=atob(d), u=new Uint8Array(bin.length);
-  for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);
-  pngBlob=new Blob([u],{type:'image/jpeg'});
-}
-$('save').addEventListener('click',async()=>{
-  const h=$('hint');
-  if(!pngBlob){h.textContent='画像を準備中です。もう一度押してください。';return}
-  if(!dl){h.textContent='イラストを長押し（パソコンは右クリック）して保存してください。';return}
-  try{await dl.save({filename:'merry-christmas.jpg',data:pngBlob});h.textContent='保存しました！よい年末をお過ごしください♪'}
-  catch(e){h.textContent=e&&e.code==='declined'?'保存をキャンセルしました。':'ここでは保存できませんでした。イラストを長押し（パソコンは右クリック）して保存してください。'}
-});
 for(const ev of ['dblclick','gesturestart'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 let lastTouch=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lastTouch<350&&!e.target.closest('input,button'))e.preventDefault();lastTouch=t},{passive:false});
 size();hud();
-(function idle(){if(!run)draw(1/60);requestAnimationFrame(idle)})();
+(function idle(){if(!run&&!document.body.classList.contains('won'))draw(1/60);requestAnimationFrame(idle)})();
 }
 </script>
 </body>
