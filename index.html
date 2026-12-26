@@ -67,7 +67,7 @@
     .howto-dialog img {
       display: block;
       width: 100%;
-      max-height: 65vh;
+      max-height: min(65vh, calc(100vh - 270px));
       object-fit: contain;
       border-radius: 12px;
       background: #f3f0ff;
@@ -89,9 +89,8 @@
       cursor: pointer;
     }
   </style>
-  <link rel="stylesheet" href="./viewer.css?v=20261226c">
-  <script src="./catalog.js?v=20261226c" defer></script>
-  <script src="./gallery.js" defer></script>
+  <link rel="stylesheet" href="./viewer.css?v=20261227b">
+  <script src="./catalog.js?v=20261227b" defer></script>
 </head>
 <body class="catalog-page">
   <header class="site-header">
@@ -115,9 +114,7 @@
 
       <nav id="headerMenu" class="header-menu" aria-label="メインナビゲーション">
         <a href="#books">作品一覧</a>
-        <a href="#games">ミニゲーム</a>
         <button id="howtoOpen" type="button" aria-haspopup="dialog" aria-controls="howtoDialog">本の読み方</button>
-        <a href="#gallery">イラスト展示コーナー(準備中)</a>
       </nav>
     </div>
   </header>
@@ -163,17 +160,9 @@
       <div class="howto-dialog-inner">
         <button id="howtoClose" class="howto-dialog-close" type="button" aria-label="閉じる">×</button>
         <h3 id="howtoTitle">本の読み方</h3>
-        <p>読みたい本をタップすると、ページが開きます。横スライドで読むことができます。右上の×ボタンで、もとの画面に戻ります。</p>
-        <img data-src="./assets/howto/01.gif" alt="本の読み方の操作動画" decoding="async">
+        <p>読みたい作品をタップして、話をえらぶとページが開きます。右へスライドすると、次のページに進みます。左上の×ボタンで、もとの画面に戻ります。</p>
+        <img data-src="./assets/howto/01.gif?v=20261227b" alt="本の読み方の操作動画" decoding="async">
       </div>
-    </dialog>
-
-    <dialog id="galleryLightbox" class="gallery-lightbox">
-      <button id="galleryLightboxClose" class="gallery-lightbox-close" type="button" aria-label="閉じる">×</button>
-      <figure class="gallery-lightbox-figure">
-        <img id="galleryLightboxImage" src="" alt="">
-        <figcaption id="galleryLightboxCaption"></figcaption>
-      </figure>
     </dialog>
   </main>
   <footer><div><strong>心情ライブラリ</strong></div><small>© 2026 吉田家庭氏族教会</small></footer>
@@ -201,57 +190,6 @@
       dialog.addEventListener("click", event => {
         if (event.target === dialog) close();
       });
-    })();
-  </script>
-  <script>
-    (() => {
-      const track = document.getElementById("galleryTrack");
-      const next = document.getElementById("galleryNext");
-      if (!track || !next) return;
-
-      let timer = 0;
-      let stoppedByUser = false;
-      let galleryIsVisible = false;
-
-      const stopAutoSlide = () => {
-        stoppedByUser = true;
-        window.clearInterval(timer);
-        timer = 0;
-      };
-
-      const startAutoSlide = () => {
-        if (stoppedByUser || timer || track.querySelectorAll(".gallery-card").length < 2) return;
-        timer = window.setInterval(() => {
-          if (document.hidden || !galleryIsVisible) return;
-
-          const cards = [...track.querySelectorAll(".gallery-card")];
-          const current = cards.reduce((nearest, card, index) => {
-            const distance = Math.abs(card.offsetLeft - track.scrollLeft);
-            return distance < nearest.distance ? { index, distance } : nearest;
-          }, { index: 0, distance: Infinity }).index;
-          const target = cards[(current + 1) % cards.length];
-
-          track.scrollTo({ left: target.offsetLeft, behavior: "smooth" });
-        }, 3500);
-      };
-
-      const visibilityObserver = new IntersectionObserver(entries => {
-        galleryIsVisible = entries[0]?.isIntersecting === true;
-      }, { threshold: 0.2 });
-      visibilityObserver.observe(document.getElementById("gallery"));
-
-      ["pointerdown", "touchstart", "wheel", "keydown"].forEach(type => {
-        track.addEventListener(type, stopAutoSlide, { passive: true });
-      });
-      track.addEventListener("focusin", stopAutoSlide);
-      document.getElementById("galleryPrev")?.addEventListener("click", stopAutoSlide);
-      next.addEventListener("click", event => {
-        if (event.isTrusted) stopAutoSlide();
-      });
-
-      const observer = new MutationObserver(startAutoSlide);
-      observer.observe(track, { childList: true });
-      window.addEventListener("load", startAutoSlide);
     })();
   </script>
 </body>

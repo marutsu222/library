@@ -101,7 +101,11 @@
   function gamesCover() {
     const label = make("span", "work-cover-label", "ミニ\nゲーム集");
     label.setAttribute("aria-hidden", "true"); // すぐ下のタイトルと同じ内容なので読み上げない
-    return [makeImage(games[0].image), label];
+    // 先頭から4本までのゲーム画面を並べて表紙にする
+    const images = games.slice(0, 4).map((game) => makeImage(game.image));
+    const collage = make("span", `games-collage${images.length === 4 ? " is-four" : ""}`);
+    collage.append(...images);
+    return [collage, label];
   }
 
   function createCard({ href, cover, badge, title, opensList, isGames }) {

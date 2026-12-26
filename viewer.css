@@ -2419,18 +2419,39 @@ body.reader-open { overflow: hidden; }
 
 /* ミニゲーム集：ゲーム画面の上に文字を重ねて表紙にする */
 .work-cover.is-games {
-  background: #0d2a1c;
+  background: #101428;
+}
+
+.games-collage {
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+}
+
+.games-collage.is-four {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .work-cover.is-games img {
-  object-position: right center;
-  opacity: .4;
+  min-height: 0;
+  object-position: center;
+}
+
+/* 文字が読めるように、画面全体を少し暗くする */
+.work-cover.is-games .games-collage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(16, 20, 40, .5);
 }
 
 .work-cover-label {
   position: absolute;
   inset: 0;
   display: grid;
+  z-index: 1;
   place-content: center;
   color: #fff;
   font-size: 1.7rem;
