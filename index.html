@@ -9,14 +9,14 @@
   <link rel="apple-touch-icon" href="./assets/favicon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/favicon.png">
   <meta name="apple-mobile-web-app-title" content="心情ライブラリ">
-  <meta name="description" content="大叙事詩などのマンガを載せてます！お気軽に見に来てください♪">
+  <meta name="description" content="漫画やミニゲームなどを載せています！お気軽に見に来てください♪">
 
   <!-- LINE・SNS共有時のリンクプレビュー（OGP） -->
   <link rel="canonical" href="https://marutsu222.github.io/library/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="心情ライブラリ">
   <meta property="og:title" content="心情ライブラリ">
-  <meta property="og:description" content="大叙事詩などのマンガを載せてます！お気軽に見に来てください♪">
+  <meta property="og:description" content="漫画やミニゲームなどを載せています！お気軽に見に来てください♪">
   <meta property="og:url" content="https://marutsu222.github.io/library/">
   <meta property="og:image" content="https://marutsu222.github.io/library/assets/ogp.png">
   <meta property="og:image:secure_url" content="https://marutsu222.github.io/library/assets/ogp.png">
@@ -28,58 +28,13 @@
   <!-- Xなど、ほかのSNSでも大きな画像を表示 -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="心情ライブラリ">
-  <meta name="twitter:description" content="大叙事詩などのマンガを載せてます！お気軽に見に来てください♪">
+  <meta name="twitter:description" content="漫画やミニゲームなどを載せています！お気軽に見に来てください♪">
   <meta name="twitter:image" content="https://marutsu222.github.io/library/assets/ogp.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
 
   <style>
-    /* ===== 「本を探す」見出し横の「本の読み方」ボタン ===== */
-    .section-heading-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px 16px;
-    }
-    .howto-open-button {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 14px;
-      border: 1.5px solid #8b5cf6;
-      border-radius: 999px;
-      color: #5b3fb0;
-      background: #fff;
-      font: inherit;
-      font-size: .95rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background .2s, color .2s;
-    }
-    .howto-open-button:hover,
-    .howto-open-button:focus-visible {
-      color: #fff;
-      background: #8b5cf6;
-    }
-    .howto-open-button .howto-i {
-      display: inline-grid;
-      width: 20px;
-      height: 20px;
-      place-items: center;
-      border-radius: 50%;
-      color: #fff;
-      background: #8b5cf6;
-      font-size: .8rem;
-      font-weight: 900;
-      font-style: normal;
-    }
-    .howto-open-button:hover .howto-i,
-    .howto-open-button:focus-visible .howto-i {
-      color: #8b5cf6;
-      background: #fff;
-    }
-
     /* ===== 本の読み方ポップアップ ===== */
     .howto-dialog {
       width: min(520px, calc(100vw - 28px));
@@ -133,66 +88,9 @@
       line-height: 1;
       cursor: pointer;
     }
-
-    /* ===== ミニゲームコーナー（左から並べて、増えたら横スライド） ===== */
-    .minigame-description {
-      margin: -18px 0 20px;
-      color: #6b7280;
-    }
-    .game-track {
-      display: flex;
-      gap: 18px;
-      overflow-x: auto;
-      padding: 4px 2px 16px;
-      scroll-snap-type: x mandatory;
-      -webkit-overflow-scrolling: touch;
-    }
-    .game-card {
-      flex: 0 0 auto;
-      width: min(300px, 78vw);
-      overflow: hidden;
-      border-radius: 18px;
-      color: inherit;
-      background: #fff;
-      box-shadow: 0 8px 24px rgba(31, 41, 55, .12);
-      text-decoration: none;
-      scroll-snap-align: start;
-      transition: transform .2s, box-shadow .2s;
-    }
-    .game-card:hover,
-    .game-card:focus-visible {
-      transform: translateY(-3px);
-      box-shadow: 0 14px 32px rgba(31, 41, 55, .18);
-    }
-    .game-card img {
-      display: block;
-      width: 100%;
-      aspect-ratio: 8 / 5;
-      object-fit: cover;
-      background: #0d2a1c;
-    }
-    .game-card-body {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px 14px;
-    }
-    .game-card-title {
-      font-weight: 900;
-    }
-    .game-card-cta {
-      flex: 0 0 auto;
-      padding: 6px 14px;
-      border-radius: 999px;
-      color: #fff;
-      background: #f24f62;
-      font-size: .85rem;
-      font-weight: 700;
-    }
   </style>
-  <link rel="stylesheet" href="./viewer.css">
-  <script src="./catalog.js" defer></script>
+  <link rel="stylesheet" href="./viewer.css?v=20261226c">
+  <script src="./catalog.js?v=20261226c" defer></script>
   <script src="./gallery.js" defer></script>
 </head>
 <body class="catalog-page">
@@ -216,8 +114,10 @@
       </button>
 
       <nav id="headerMenu" class="header-menu" aria-label="メインナビゲーション">
-        <a href="#books">本を探す</a>
-        <a href="#minigame">ミニゲーム</a>
+        <a href="#books">作品一覧</a>
+        <a href="#games">ミニゲーム</a>
+        <button id="howtoOpen" type="button" aria-haspopup="dialog" aria-controls="howtoDialog">本の読み方</button>
+        <a href="#gallery">イラスト展示コーナー(準備中)</a>
       </nav>
     </div>
   </header>
@@ -237,33 +137,25 @@
     </section>
 
     <section class="search-section" id="books">
-      <div class="section-heading section-heading-row">
-        <h2>本を探す</h2>
-        <button id="howtoOpen" class="howto-open-button" type="button" aria-haspopup="dialog" aria-controls="howtoDialog">
-          <i class="howto-i" aria-hidden="true">i</i>本の読み方
-        </button>
+      <div class="section-heading">
+        <h2>作品一覧</h2>
       </div>
-      <div class="filter-panel">
-        <label class="search-box">
-          <span class="visually-hidden">書籍を検索</span>
-          <input id="searchInput" type="search" placeholder="作品名・カテゴリ・キーワードで検索">
-        </label>
-
-        <div id="categoryFilters" class="category-filters" aria-label="カテゴリ絞り込み"></div>
-
-        <select id="sortSelect" aria-label="並び順">
-          <option value="newest">新しい順</option>
-          <option value="oldest">古い順</option>
-        </select>
-
-        <button id="resetButton" class="filter-reset-button" type="button">条件をリセット</button>
-      </div>
-
-      <div class="result-bar">
-        <p><strong id="resultCount">0</strong> 冊を表示　タップして読めます。</p>
-      </div>
-      <div id="bookGrid" class="book-grid" aria-live="polite"></div>
+      <!-- 作品の表紙（1作品1枚）。漫画は books.json、ミニゲームは games.json から catalog.js が自動で並べます -->
+      <div id="bookGrid" class="work-grid"></div>
       <p id="catalogMessage" class="empty-message">書籍情報を読み込んでいます…</p>
+    </section>
+
+    <!-- ===== 話の一覧・ミニゲームの一覧（表紙をタップすると、ホームの代わりに表示） ===== -->
+    <section class="episode-section" id="episodeView" aria-labelledby="episodeWorkTitle" hidden>
+      <a id="episodeBack" class="episode-back" href="#books">‹ 作品一覧へもどる</a>
+      <div class="episode-work">
+        <div id="episodeWorkCover" class="work-cover"></div>
+        <div>
+          <h2 id="episodeWorkTitle" tabindex="-1"></h2>
+          <p id="episodeWorkCount"></p>
+        </div>
+      </div>
+      <ol id="episodeList" class="episode-list"></ol>
     </section>
 
     <!-- ===== 本の読み方ポップアップ ===== -->
@@ -284,17 +176,6 @@
       </figure>
     </dialog>
   </main>
-
-
-    <!-- ===== ミニゲームコーナー ===== -->
-    <!-- ゲームを増やすときは、<a class="game-card">〜</a> をコピーして下に追加してください -->
-    <section class="search-section" id="minigame">
-      <div class="section-heading">
-        <h2>ミニゲーム</h2>
-      </div>
-      <p class="minigame-description">近日公開！クリアするとLINEスタンプがもらえるゲームも!?✨</p>
-    </section>
-
   <footer><div><strong>心情ライブラリ</strong></div><small>© 2026 吉田家庭氏族教会</small></footer>
   <script>
     /* ===== 本の読み方ポップアップ ===== */

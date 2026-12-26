@@ -2303,3 +2303,307 @@ body.reader-open { overflow: hidden; }
 .free-stamp-description {
   font-size: 14px;
 }
+
+
+/* ==========================================================
+   20. ホームのリニューアル（2026-12-26）
+   ----------------------------------------------------------
+   ① Hero：左に文章、右にイラスト。縦幅を短く
+   ② 作品の表紙を並べる（スマホは2列）
+   ③ 話の一覧（表紙をタップすると表示）
+   ※ 前にある同じ名前の指定を上書きするため、最後に置く
+   ========================================================== */
+
+/* ----- 20-A. Hero ----- */
+.hero {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  min-height: 0;
+  padding: 32px 7vw;
+}
+
+.hero h1 {
+  font-size: clamp(2.4rem, 4.4vw, 4rem);
+}
+
+.hero-text {
+  margin: 16px 0 0;
+}
+
+.hero-character {
+  width: min(360px, 100%);
+}
+
+/* メニューの中の「本の読み方」：ほかの項目と同じ見た目にする */
+.header-menu button {
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 10px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  font-weight: 800;
+  text-align: left;
+}
+
+.header-menu button:hover,
+.header-menu button:focus-visible {
+  color: var(--accent-dark);
+  background: #fff0f2;
+}
+
+/* ----- 20-B. 作品の表紙 ----- */
+.work-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 28px 22px;
+}
+
+.work-card {
+  display: block;
+  min-width: 0;
+}
+
+.work-cover {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #eceff3;
+}
+
+.work-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* 正方形に切り取る位置。表紙の題名が切れないよう、少し上寄り */
+  object-position: center 28%;
+}
+
+.work-badge {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  padding: 4px 12px;
+  color: #fff;
+  background: var(--accent-dark);
+  font-size: .8rem;
+  font-weight: 900;
+  line-height: 1.5;
+}
+
+.work-title {
+  display: block;
+  margin-top: 8px;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.work-card:active .work-cover,
+.episode-link:active {
+  opacity: .75;
+}
+
+.work-card:focus-visible,
+.episode-link:focus-visible,
+.episode-back:focus-visible {
+  outline: 3px solid #8b5cf6;
+  outline-offset: 3px;
+}
+
+/* ミニゲーム集：ゲーム画面の上に文字を重ねて表紙にする */
+.work-cover.is-games {
+  background: #0d2a1c;
+}
+
+.work-cover.is-games img {
+  object-position: right center;
+  opacity: .4;
+}
+
+.work-cover-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  color: #fff;
+  font-size: 1.7rem;
+  font-weight: 900;
+  line-height: 1.3;
+  text-align: center;
+  white-space: pre;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .75);
+}
+
+.episode-work .work-cover-label {
+  font-size: 1rem;
+}
+
+/* ----- 20-C. 話の一覧・ミニゲームの一覧 ----- */
+.showing-episodes .hero,
+.showing-episodes .search-section {
+  display: none;
+}
+
+.episode-section {
+  max-width: 760px;
+  min-height: 70vh;
+  margin: 0 auto;
+  padding: 12px 20px 60px;
+}
+
+.episode-section[hidden] {
+  display: none;
+}
+
+.episode-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent-dark);
+  font-size: .9rem;
+  font-weight: 700;
+}
+
+.episode-work {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding: 8px 0 20px;
+}
+
+.episode-work h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  line-height: 1.4;
+  outline: none;
+}
+
+.episode-work p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+.episode-list {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.episode-link {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.episode-link img {
+  display: block;
+  width: 60px;
+  aspect-ratio: 5 / 7;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.episode-link.is-game {
+  grid-template-columns: 120px minmax(0, 1fr) auto;
+}
+
+.episode-link.is-game img {
+  width: 120px;
+  aspect-ratio: 1200 / 630;
+}
+
+.episode-number {
+  display: block;
+  font-weight: 900;
+}
+
+.episode-name {
+  display: block;
+  font-size: .95rem;
+  line-height: 1.5;
+}
+
+.episode-date {
+  display: block;
+  color: var(--muted);
+  font-size: .8rem;
+}
+
+.episode-read {
+  color: var(--accent-dark);
+  font-size: .9rem;
+  font-weight: 700;
+}
+
+/* ----- 20-D. スマホ・小型タブレット ----- */
+@media (max-width: 780px) {
+  .hero {
+    gap: 8px;
+    padding: 16px 16px 14px;
+  }
+
+  .hero h1 {
+    font-size: clamp(1.3rem, 6.9vw, 2.6rem);
+    line-height: 1.25;
+  }
+
+  .hero-text {
+    margin: 8px 0 0;
+    font-size: clamp(.78rem, 3.4vw, 1rem);
+    line-height: 1.65;
+  }
+
+  .hero-visual {
+    padding: 0;
+  }
+
+  .search-section {
+    padding: 22px 16px 36px;
+  }
+
+  .section-heading {
+    margin-bottom: 16px;
+  }
+
+  .section-heading h2 {
+    font-size: 1.5rem;
+  }
+
+  .work-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 12px;
+  }
+
+  .work-title {
+    font-size: .9rem;
+  }
+
+  .episode-link.is-game {
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+
+  .episode-link.is-game img {
+    width: 96px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-character {
+    animation: none;
+  }
+}

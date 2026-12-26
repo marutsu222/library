@@ -175,4 +175,12 @@ document.addEventListener("keydown", event => {
 });
 window.addEventListener("resize", () => { if (currentBook) goToPage(currentPage, "auto"); });
 
+// 話の一覧から開いたときは、×でその一覧へ戻る
+const workFromList = new URLSearchParams(window.location.search).get("work");
+if (workFromList) {
+  const back = document.querySelector(".reader-back");
+  back.href = `./index.html#work=${encodeURIComponent(workFromList)}`;
+  back.setAttribute("aria-label", "話の一覧へ戻る");
+}
+
 loadRequestedBook().then(book => { currentBook = book; renderBook(); }).catch(showError);

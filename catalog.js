@@ -1,154 +1,279 @@
 (() => {
   "use strict";
 
+  /*
+    books.json を読み込み、作品ごとに1枚の表紙へまとめて並べます。
+
+    ・タイトルが「作品名 第4話「〇〇」」の形なら、同じ作品名どうしが自動でまとまります。
+      → 新しい話は、今までどおり books.json に1件足すだけです。
+    ・「第〇話」が付かない本をまとめたいときは、"series": "作品名" を各話に書きます。
+    ・作品の表紙には、いちばん最初の話の表紙を使います。
+
+    ミニゲームは games.json から読み込み、「ミニゲーム集」1枚にまとめて最後に置きます。
+      → ゲームを増やすときは、games.json に1件足すだけです。
+  */
+
+  const HASH_PREFIX = "#work=";
+  const GAMES_HASH = "#games";
+  const EPISODE_TITLE = /^(.+?)\s*第\s*([0-9０-９]+)\s*話\s*(.*)$/;
+
   const elements = {
     grid: document.querySelector("#bookGrid"),
     message: document.querySelector("#catalogMessage"),
-    count: document.querySelector("#resultCount"),
-    search: document.querySelector("#searchInput"),
-    categories: document.querySelector("#categoryFilters"),
-    sort: document.querySelector("#sortSelect"),
-    reset: document.querySelector("#resetButton"),
     menuToggle: document.querySelector("#menuToggle"),
-    menu: document.querySelector("#headerMenu")
+    menu: document.querySelector("#headerMenu"),
+    view: document.querySelector("#episodeView"),
+    back: document.querySelector("#episodeBack"),
+    workCover: document.querySelector("#episodeWorkCover"),
+    workTitle: document.querySelector("#episodeWorkTitle"),
+    workCount: document.querySelector("#episodeWorkCount"),
+    list: document.querySelector("#episodeList")
   };
 
-  let books = [];
-  let selectedCategory = "すべて";
+  let works = [];
+  let games = [];
+  let homeScroll = 0;
+  let openedFromHome = false;
 
-  const categoriesOf = (book) => {
-    if (Array.isArray(book.category)) return book.category.filter(Boolean);
-    return book.category ? [book.category] : [];
+  // "2026-11-1" のような書き方でも正しく比べられるよう、数値にする
+  const dateValue = (text) => {
+    const [year, month, day] = String(text || "").split("-").map(Number);
+    return (year || 0) * 10000 + (month || 0) * 100 + (day || 0);
   };
 
-  const openBook = (book) => {
+  const dateLabel = (text) => {
+    const [year, month, day] = String(text || "").split("-").map(Number);
+    return year && month && day ? `${year}年${month}月${day}日` : "";
+  };
+
+  function groupIntoWorks(books) {
+    const map = new Map();
+    books.forEach((book) => {
+      const match = String(book.title || "").match(EPISODE_TITLE);
+      const name = book.series || (match ? match[1] : book.title);
+      const episode = {
+        book,
+        number: match ? Number(match[2].normalize("NFKC")) : null,
+        name: match ? match[3] : book.title
+      };
+      if (!map.has(name)) map.set(name, { name, episodes: [], isSeries: false });
+      const work = map.get(name);
+      work.episodes.push(episode);
+      if (match || book.series) work.isSeries = true;
+    });
+
+    const result = [...map.values()];
+    result.forEach((work) => {
+      work.episodes.sort((a, b) =>
+        (a.number ?? Infinity) - (b.number ?? Infinity) ||
+        dateValue(a.book.publishedAt) - dateValue(b.book.publishedAt));
+      work.cover = work.episodes[0].book.cover;
+      work.updated = Math.max(...work.episodes.map(({ book }) => dateValue(book.publishedAt)));
+    });
+    // 最近更新された作品を先に
+    return result.sort((a, b) => b.updated - a.updated);
+  }
+
+  const workHash = (work) => HASH_PREFIX + encodeURIComponent(work.name);
+
+  const readerUrl = (book, work) => {
     const params = new URLSearchParams({ book: book.bookData, id: book.id });
-    window.location.href = `./viewer.html?${params.toString()}`;
+    if (work.isSeries) params.set("work", work.name);
+    return `./viewer.html?${params.toString()}`;
   };
 
-  function renderCategories() {
-    const values = ["すべて", ...new Set(books.flatMap(categoriesOf))];
-    elements.categories.replaceChildren(...values.map((category) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = `category-button${category === selectedCategory ? " active" : ""}`;
-      button.textContent = category;
-      button.addEventListener("click", () => {
-        selectedCategory = category;
-        renderCategories();
-        renderBooks();
-      });
-      return button;
-    }));
+  function make(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
   }
 
-  function filteredBooks() {
-    const query = elements.search.value.trim().toLocaleLowerCase("ja");
-    const result = books.filter((book) => {
-      const categories = categoriesOf(book);
-      const categoryMatches = selectedCategory === "すべて" || categories.includes(selectedCategory);
-      const searchable = [book.title, book.description, ...categories].filter(Boolean).join(" ").toLocaleLowerCase("ja");
-      return categoryMatches && (!query || searchable.includes(query));
-    });
-
-    return result.sort((a, b) => {
-      const direction = elements.sort.value === "oldest" ? 1 : -1;
-      return direction * String(a.publishedAt || "").localeCompare(String(b.publishedAt || ""));
-    });
-  }
-
-  function createBookCard(book) {
-    const card = document.createElement("article");
-    card.className = "book-card";
-    card.tabIndex = 0;
-    card.setAttribute("role", "link");
-    card.setAttribute("aria-label", `${book.title}を読む`);
-
-    const cover = document.createElement("div");
-    cover.className = "book-cover";
-    const image = document.createElement("img");
-    image.className = "book-cover-image";
-    image.src = book.cover;
-    image.alt = `${book.title}の表紙`;
+  function makeImage(src) {
+    const image = make("img");
     image.loading = "lazy";
     image.decoding = "async";
-    cover.append(image);
+    image.alt = "";
+    image.src = src;
+    return image;
+  }
 
-    const info = document.createElement("div");
-    info.className = "book-info";
-    const meta = document.createElement("div");
-    meta.className = "book-meta";
-    categoriesOf(book).forEach((category) => {
-      const tag = document.createElement("span");
-      tag.className = "tag";
-      tag.textContent = category;
-      meta.append(tag);
-    });
-    const title = document.createElement("h3");
-    title.textContent = book.title;
-    const description = document.createElement("p");
-    description.className = "book-description";
-    description.textContent = book.description || "";
-    info.append(meta, title, description);
-    card.append(cover, info);
+  function gamesCover() {
+    const label = make("span", "work-cover-label", "ミニ\nゲーム集");
+    label.setAttribute("aria-hidden", "true"); // すぐ下のタイトルと同じ内容なので読み上げない
+    return [makeImage(games[0].image), label];
+  }
 
-    card.addEventListener("click", () => openBook(book));
-    card.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        openBook(book);
-      }
-    });
+  function createCard({ href, cover, badge, title, opensList, isGames }) {
+    const card = make("a", "work-card");
+    card.href = href;
+    const frame = make("span", `work-cover${isGames ? " is-games" : ""}`);
+    frame.append(...cover);
+    if (badge) frame.append(make("span", "work-badge", badge));
+    card.append(frame, make("span", "work-title", title));
+    if (opensList) {
+      card.addEventListener("click", () => {
+        homeScroll = window.scrollY;
+        openedFromHome = true;
+      });
+    }
     return card;
   }
 
-  function renderBooks() {
-    const visible = filteredBooks();
-    elements.count.textContent = String(visible.length);
-    elements.grid.replaceChildren(...visible.map(createBookCard));
-    elements.message.hidden = visible.length > 0;
-    elements.message.textContent = visible.length ? "" : "条件に合う書籍がありません。";
+  const createWorkCard = (work) => createCard({
+    // 1冊だけの本は、一覧をはさまずそのまま開く
+    href: work.isSeries ? workHash(work) : readerUrl(work.episodes[0].book, work),
+    cover: [makeImage(work.cover)],
+    badge: work.isSeries ? `全${work.episodes.length}話` : "",
+    title: work.name,
+    opensList: work.isSeries
+  });
+
+  const createGamesCard = () => createCard({
+    href: GAMES_HASH,
+    cover: gamesCover(),
+    badge: `全${games.length}本`,
+    title: "ミニゲーム集",
+    opensList: true,
+    isGames: true
+  });
+
+  function createGameRow(game) {
+    const link = make("a", "episode-link is-game");
+    link.href = game.url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    const text = make("span");
+    text.append(make("span", "episode-number", game.title));
+    if (game.description) text.append(make("span", "episode-date", game.description));
+    link.append(makeImage(game.image), text, make("span", "episode-read", "あそぶ"));
+    const row = make("li");
+    row.append(link);
+    return row;
+  }
+
+  function createEpisodeRow(episode, work) {
+    const link = make("a", "episode-link");
+    link.href = readerUrl(episode.book, work);
+    const text = make("span");
+    if (episode.number !== null) text.append(make("span", "episode-number", `第${episode.number}話`));
+    if (episode.name) text.append(make("span", "episode-name", episode.name));
+    const date = dateLabel(episode.book.publishedAt);
+    if (date) text.append(make("span", "episode-date", date));
+    link.append(makeImage(episode.book.cover), text, make("span", "episode-read", "読む"));
+    const row = make("li");
+    row.append(link);
+    return row;
+  }
+
+  function workFromHash() {
+    if (!window.location.hash.startsWith(HASH_PREFIX)) return null;
+    try {
+      const name = decodeURIComponent(window.location.hash.slice(HASH_PREFIX.length));
+      return works.find((work) => work.name === name) || null;
+    } catch {
+      return null;
+    }
+  }
+
+  // 今のURLで開く一覧の中身。ホームを出すときは null
+  function currentList() {
+    if (window.location.hash === GAMES_HASH && games.length) {
+      return {
+        title: "ミニゲーム集",
+        count: `全${games.length}本`,
+        cover: gamesCover(),
+        isGames: true,
+        rows: games.map(createGameRow)
+      };
+    }
+    const work = workFromHash();
+    return work && {
+      title: work.name,
+      count: `全${work.episodes.length}話`,
+      cover: [makeImage(work.cover)],
+      isGames: false,
+      rows: work.episodes.map((episode) => createEpisodeRow(episode, work))
+    };
+  }
+
+  const jumpTo = (top) => window.scrollTo({ top, behavior: "instant" });
+
+  // URLの # に合わせて、ホームと話の一覧を切り替える（スマホの「戻る」でも動く）
+  function showCurrentView() {
+    const list = currentList();
+    const wasOpen = !elements.view.hidden;
+    elements.view.hidden = !list;
+    document.body.classList.toggle("showing-episodes", Boolean(list));
+
+    if (list) {
+      elements.workCover.replaceChildren(...list.cover);
+      elements.workCover.classList.toggle("is-games", list.isGames);
+      elements.workTitle.textContent = list.title;
+      elements.workCount.textContent = list.count;
+      elements.list.replaceChildren(...list.rows);
+      jumpTo(0);
+      elements.workTitle.focus({ preventScroll: true });
+      return;
+    }
+
+    if (!wasOpen) return;
+    const returning = openedFromHome;
+    openedFromHome = false;
+    const target = window.location.hash.length > 1 && document.getElementById(window.location.hash.slice(1));
+    if (target && target.id !== "top") target.scrollIntoView({ behavior: "instant" });
+    else jumpTo(returning && !target ? homeScroll : 0);
   }
 
   function setupControls() {
-    elements.search.addEventListener("input", renderBooks);
-    elements.sort.addEventListener("change", renderBooks);
-    elements.reset.addEventListener("click", () => {
-      elements.search.value = "";
-      elements.sort.value = "newest";
-      selectedCategory = "すべて";
-      renderCategories();
-      renderBooks();
-    });
-
     elements.menuToggle?.addEventListener("click", () => {
       const open = elements.menuToggle.getAttribute("aria-expanded") !== "true";
       elements.menuToggle.setAttribute("aria-expanded", String(open));
       elements.menuToggle.setAttribute("aria-label", open ? "メニューを閉じる" : "メニューを開く");
       elements.menu?.classList.toggle("open", open);
     });
-    elements.menu?.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => {
+    elements.menu?.querySelectorAll("a, button").forEach((link) => link.addEventListener("click", () => {
       elements.menuToggle?.setAttribute("aria-expanded", "false");
       elements.menu?.classList.remove("open");
     }));
+
+    elements.back.addEventListener("click", (event) => {
+      if (!openedFromHome) return;
+      event.preventDefault();
+      window.history.back();
+    });
+    window.addEventListener("hashchange", showCurrentView);
+  }
+
+  async function fetchList(path) {
+    const response = await fetch(path, { cache: "no-store" });
+    if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
+    const data = await response.json();
+    if (!Array.isArray(data)) throw new Error(`${path} must contain an array`);
+    return data;
   }
 
   async function init() {
     setupControls();
-    try {
-      const response = await fetch("./books.json", { cache: "no-store" });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const data = await response.json();
-      if (!Array.isArray(data)) throw new Error("books.json must contain an array");
-      books = data;
-      renderCategories();
-      renderBooks();
-    } catch (error) {
-      console.error(error);
-      elements.count.textContent = "0";
-      elements.message.hidden = false;
-      elements.message.textContent = "書籍情報を読み込めませんでした。";
-    }
+    // 片方が読み込めなくても、もう片方は表示する
+    const [books, gameList] = await Promise.allSettled([
+      fetchList("./books.json"),
+      fetchList("./games.json")
+    ]);
+    [books, gameList].forEach((result) => {
+      if (result.status === "rejected") console.error(result.reason);
+    });
+    works = groupIntoWorks(books.value || []);
+    games = gameList.value || [];
+
+    const cards = works.map(createWorkCard);
+    if (games.length) cards.push(createGamesCard());
+    elements.grid.replaceChildren(...cards);
+
+    const failed = books.status === "rejected";
+    elements.message.hidden = !failed && cards.length > 0;
+    elements.message.textContent = failed ? "漫画を読み込めませんでした。" : "まだ作品がありません。";
+    showCurrentView();
   }
 
   init();
