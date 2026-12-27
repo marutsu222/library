@@ -1,0 +1,21 @@
+{
+  "id": "youth_001_2026",
+  "title": "Youth 2026年",
+  "category": [
+    "Youth",
+    "4コマ"
+  ],
+  "cover": "./youth_001_2026_1.webp",
+  "readingDirection": "ltr",
+  "pages": [
+    "./youth_001_2026_1.webp",
+    "./youth_001_2026_2.webp",
+    "./youth_001_2026_3.webp",
+    "./youth_001_2026_4.webp",
+    "./youth_001_2026_5.webp",
+    "./youth_001_2026_6.webp",
+    "./youth_001_2026_7.webp",
+    "./youth_001_2026_8.webp",
+    "./youth_001_2026_9.webp"
+  ]
+}
