@@ -2541,21 +2541,10 @@ body.reader-open { overflow: hidden; }
   line-height: 1.5;
 }
 
-.episode-number {
-  display: block;
-  font-weight: 900;
-}
-
-.episode-name {
-  display: block;
-  font-size: .95rem;
+.episode-title {
+  font-weight: 700;
   line-height: 1.5;
-}
-
-.episode-date {
-  display: block;
-  color: var(--muted);
-  font-size: .8rem;
+  overflow-wrap: anywhere;
 }
 
 .episode-read {

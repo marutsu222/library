@@ -1,7 +1,9 @@
 [
   {
     "id": "daijojishi_001",
-    "title": "韓民族選民大叙事詩 第1話「東夷族」",
+    "series": "韓民族選民大叙事詩",
+    "seriesCover": "./books/daijojishi_001/cover.webp",
+    "title": "第1話「東夷族」",
     "category": ["大叙事詩"],
     "publishedAt": "2026-08-09",
     "cover": "./books/daijojishi_001/cover.webp",
@@ -9,7 +11,9 @@
   },
   {
     "id": "daijojishi_002",
-    "title": "韓民族選民大叙事詩 第2話「ノアの息子達」",
+    "series": "韓民族選民大叙事詩",
+    "seriesCover": "./books/daijojishi_001/cover.webp",
+    "title": "第2話「ノアの息子達」",
     "category": ["大叙事詩"],
     "publishedAt": "2026-11-1",
     "cover": "./books/daijojishi_002/cover.png",
@@ -17,7 +21,9 @@
   },  
   {
     "id": "daijojishi_003",
-    "title": "韓民族選民大叙事詩 第3話「東西に分かれたセム族」",
+    "series": "韓民族選民大叙事詩",
+    "seriesCover": "./books/daijojishi_001/cover.webp",
+    "title": "第3話「東西に分かれたセム族」",
     "category": ["大叙事詩"],
     "publishedAt": "2026-12-15",
     "cover": "./books/daijojishi_003/cover.png",
@@ -25,7 +31,9 @@
   },  
   {
     "id": "youth_001_2025",
-    "title": "Youth 本誌まとめ 2025年",
+    "series": "Youth 本誌まとめ",
+    "seriesCover": "./books/youth_001/youth_001_cover.webp",
+    "title": "2025年",
     "category": ["Youth", "4コマ"],
     "publishedAt": "2025-12-31",
     "cover": "./books/youth_001/youth_001_2025_1.webp",
@@ -33,7 +41,9 @@
   },
   {
     "id": "youth_001_2026",
-    "title": "Youth 本誌まとめ 2026年",
+    "series": "Youth 本誌まとめ",
+    "seriesCover": "./books/youth_001/youth_001_cover.webp",
+    "title": "2026年",
     "category": ["Youth", "4コマ"],
     "publishedAt": "2026-12-31",
     "cover": "./books/youth_001/youth_001_2026_1.webp",
