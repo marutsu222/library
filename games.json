@@ -1,20 +1,21 @@
 [
   {
-    "title": "こもれび島の冒険",
-    "description": "星のかけらを集めるRPG。5〜10分でクリア",
-    "image": "./games/komorebi-rpg/thumbnail.webp",
-    "url": "./games/komorebi-rpg/komorebi-rpg.html"
-  },
-  {
     "title": "オセロ",
-    "description": "CPUと対戦。ヒント付き",
+    "description": "★クリアするとLINEスタンプを無料プレゼント！",
     "image": "./games/othello/thumbnail.webp",
     "url": "./games/othello/othello.html"
   },
   {
     "title": "スターゲート・ラン ショート",
-    "description": "隕石をよけて宇宙ゲートへ！約2分",
+    "description": "★クリアするとLINEスタンプを無料プレゼント！",
     "image": "./games/StarGateRun/thumbnail.webp",
     "url": "./games/StarGateRun/StarGateRun.html"
+  },
+  {
+    "title": "こもれび島の冒険[RPG]",
+    "description": "★クリアするとLINEスタンプを無料プレゼント！",
+    "image": "./games/komorebi-rpg/thumbnail.webp",
+    "url": "./games/komorebi-rpg/komorebi-rpg.html"
   }
+  
 ]
