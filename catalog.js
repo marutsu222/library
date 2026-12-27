@@ -87,10 +87,11 @@
   function gamesCover() {
     const label = make("span", "work-cover-label", "ミニ\nゲーム集");
     label.setAttribute("aria-hidden", "true"); // すぐ下のタイトルと同じ内容なので読み上げない
-    // 先頭から3本のサムネと、文字のマスを2×2に並べて表紙にする
-    const collage = make("span", "games-collage");
-    collage.append(...games.slice(0, 3).map((game) => makeImage(game.image)), label);
-    return [collage];
+    // 先頭から4本までのゲーム画面を並べて表紙にする
+    const images = games.slice(0, 4).map((game) => makeImage(game.image));
+    const collage = make("span", `games-collage${images.length === 4 ? " is-four" : ""}`);
+    collage.append(...images);
+    return [collage, label];
   }
 
   function createCard({ href, cover, title, opensList, isGames }) {
