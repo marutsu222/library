@@ -7,9 +7,11 @@
     books.json の項目
     ・series      … シリーズ名。同じ名前のものが1つの作品にまとまります（まとめ方はこれだけで決まります）
     ・seriesCover … ホームと詳細ページの上に出す、シリーズの表紙
+    ・layout      … 詳細ページの並べ方。"list" は縦1列、"grid" は大きなアイコンの2列（書かなければ縦1列）
     ・title       … 詳細ページの一覧に、書いたとおりに出ます
-    ・publishedAt … ホームの並び順（新しい順）に使います。画面には出ません
-    詳細ページでは、books.json に書いた順に上から並びます。
+    ・publishedAt … 公開日のメモ。画面にも並び順にも使いません
+    ホームの作品も、詳細ページの中も、books.json に書いた順に並びます。
+    （ホームでは、各シリーズの最初の1件が出てくる順）
     series を書かない本は、一覧をはさまずそのまま開きます。
 
     ミニゲームは games.json から読み込み、「ミニゲーム集」1枚にまとめて最後に置きます。
@@ -37,12 +39,6 @@
   let homeScroll = 0;
   let openedFromHome = false;
 
-  // "2026-11-1" のような書き方でも正しく比べられるよう、数値にする
-  const dateValue = (text) => {
-    const [year, month, day] = String(text || "").split("-").map(Number);
-    return (year || 0) * 10000 + (month || 0) * 100 + (day || 0);
-  };
-
   function groupIntoWorks(books) {
     const map = new Map();
     books.forEach((book) => {
@@ -60,10 +56,8 @@
       // 数え方の表示だけ、「第〇話」なら「話」、それ以外は「冊」にする
       const unit = work.books.some((book) => /^第.+話/.test(book.title)) ? "話" : "冊";
       work.countLabel = `全${work.books.length}${unit}`;
-      work.updated = Math.max(...work.books.map((book) => dateValue(book.publishedAt)));
     });
-    // 最近更新された作品を先に
-    return result.sort((a, b) => b.updated - a.updated);
+    return result;
   }
 
   const workHash = (work) => HASH_PREFIX + encodeURIComponent(work.name);
@@ -93,11 +87,10 @@
   function gamesCover() {
     const label = make("span", "work-cover-label", "ミニ\nゲーム集");
     label.setAttribute("aria-hidden", "true"); // すぐ下のタイトルと同じ内容なので読み上げない
-    // 先頭から4本までのゲーム画面を並べて表紙にする
-    const images = games.slice(0, 4).map((game) => makeImage(game.image));
-    const collage = make("span", `games-collage${images.length === 4 ? " is-four" : ""}`);
-    collage.append(...images);
-    return [collage, label];
+    // 先頭から3本のサムネと、文字のマスを2×2に並べて表紙にする
+    const collage = make("span", "games-collage");
+    collage.append(...games.slice(0, 3).map((game) => makeImage(game.image)), label);
+    return [collage];
   }
 
   function createCard({ href, cover, title, opensList, isGames }) {
@@ -151,6 +144,13 @@
     return row;
   }
 
+  // 大きなアイコンで並べるシリーズ（layout が "grid"）の1冊
+  function createBookItem(book, work) {
+    const item = make("li");
+    item.append(createCard({ href: readerUrl(book, work), cover: [makeImage(book.cover)], title: book.title }));
+    return item;
+  }
+
   function workFromHash() {
     if (!window.location.hash.startsWith(HASH_PREFIX)) return null;
     try {
@@ -169,16 +169,19 @@
         count: `全${games.length}本`,
         cover: gamesCover(),
         isGames: true,
+        isGrid: true,
         rows: games.map(createGameItem)
       };
     }
     const work = workFromHash();
+    const isGrid = work?.books.some((book) => book.layout === "grid");
     return work && {
       title: work.name,
       count: work.countLabel,
       cover: [makeImage(work.cover)],
       isGames: false,
-      rows: work.books.map((book) => createEpisodeRow(book, work))
+      isGrid,
+      rows: work.books.map((book) => (isGrid ? createBookItem : createEpisodeRow)(book, work))
     };
   }
 
@@ -196,7 +199,7 @@
       elements.workCover.classList.toggle("is-games", list.isGames);
       elements.workTitle.textContent = list.title;
       elements.workCount.textContent = list.count;
-      elements.list.className = list.isGames ? "work-grid game-grid" : "episode-list";
+      elements.list.className = list.isGrid ? "work-grid episode-grid" : "episode-list";
       elements.list.replaceChildren(...list.rows);
       jumpTo(0);
       elements.workTitle.focus({ preventScroll: true });
