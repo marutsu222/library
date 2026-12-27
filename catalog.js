@@ -6,9 +6,12 @@
 
     ・タイトルが「作品名 第4話「〇〇」」の形なら、同じ作品名どうしが自動でまとまります。
       → 新しい話は、今までどおり books.json に1件足すだけです。
-    ・「第〇話」が付かない本をまとめたいときは、"series": "作品名" を各話に書きます。
-    ・作品の表紙には、いちばん最初の話の表紙を使います。
-      専用の表紙を使うときは、"seriesCover": "画像の場所" を各話に書きます。
+    ・タイトルが「作品名 2025年」の形のときも、同じ作品名どうしがまとまります。
+      ホームの表紙には、その本のフォルダにある「フォルダ名_cover.webp」を使います。
+      （例：books/youth_001/youth_001_cover.webp）
+    ・それ以外の作品の表紙には、いちばん最初の話の表紙を使います。
+    ・どちらの形でもない本は、"series": "作品名" でまとめ、
+      "seriesCover": "画像の場所" で表紙を決めることもできます。
 
     ミニゲームは games.json から読み込み、「ミニゲーム集」1枚にまとめて最後に置きます。
       → ゲームを増やすときは、games.json に1件足すだけです。
@@ -17,6 +20,7 @@
   const HASH_PREFIX = "#work=";
   const GAMES_HASH = "#games";
   const EPISODE_TITLE = /^(.+?)\s*第\s*([0-9０-９]+)\s*話\s*(.*)$/;
+  const YEAR_TITLE = /^(.+?)\s*([0-9０-９]{4})\s*年$/;
 
   const elements = {
     grid: document.querySelector("#bookGrid"),
@@ -47,15 +51,28 @@
     return year && month && day ? `${year}年${month}月${day}日` : "";
   };
 
+  // "./books/youth_001/book_2025.json" → "./books/youth_001/youth_001_cover.webp"
+  const folderCover = (path) => {
+    const match = String(path || "").match(/^(.*\/)?([^/]+)\/[^/]+$/);
+    return match ? `${match[1] || ""}${match[2]}/${match[2]}_cover.webp` : "";
+  };
+
   function groupIntoWorks(books) {
     const map = new Map();
     books.forEach((book) => {
-      const match = String(book.title || "").match(EPISODE_TITLE);
-      const name = book.series || (match ? match[1] : book.title);
+      const bookTitle = String(book.title || "");
+      const episodeMatch = bookTitle.match(EPISODE_TITLE);
+      const yearMatch = episodeMatch ? null : bookTitle.match(YEAR_TITLE);
+      const match = episodeMatch || yearMatch;
+      const name = book.series || (match ? match[1] : bookTitle);
+      const number = match ? Number(match[2].normalize("NFKC")) : null;
       const episode = {
         book,
-        number: match ? Number(match[2].normalize("NFKC")) : null,
-        name: match ? match[3] : book.title
+        number,
+        isEpisode: Boolean(episodeMatch),
+        label: episodeMatch ? `第${number}話` : yearMatch ? `${number}年` : bookTitle,
+        name: episodeMatch ? episodeMatch[3] : "",
+        homeCover: book.seriesCover || (yearMatch ? folderCover(book.bookData) : "")
       };
       if (!map.has(name)) map.set(name, { name, episodes: [], isSeries: false });
       const work = map.get(name);
@@ -68,9 +85,9 @@
       work.episodes.sort((a, b) =>
         (a.number ?? Infinity) - (b.number ?? Infinity) ||
         dateValue(a.book.publishedAt) - dateValue(b.book.publishedAt));
-      work.cover = work.episodes.find(({ book }) => book.seriesCover)?.book.seriesCover || work.episodes[0].book.cover;
+      work.cover = work.episodes.find(({ homeCover }) => homeCover)?.homeCover || work.episodes[0].book.cover;
       // 「第〇話」が付かないものは「冊」で数える
-      const unit = work.episodes.some(({ number }) => number !== null) ? "話" : "冊";
+      const unit = work.episodes.some(({ isEpisode }) => isEpisode) ? "話" : "冊";
       work.countLabel = `全${work.episodes.length}${unit}`;
       work.updated = Math.max(...work.episodes.map(({ book }) => dateValue(book.publishedAt)));
     });
@@ -112,12 +129,11 @@
     return [collage, label];
   }
 
-  function createCard({ href, cover, badge, title, opensList, isGames }) {
+  function createCard({ href, cover, title, opensList, isGames }) {
     const card = make("a", "work-card");
     card.href = href;
     const frame = make("span", `work-cover${isGames ? " is-games" : ""}`);
     frame.append(...cover);
-    if (badge) frame.append(make("span", "work-badge", badge));
     card.append(frame, make("span", "work-title", title));
     if (opensList) {
       card.addEventListener("click", () => {
@@ -132,7 +148,6 @@
     // 1冊だけの本は、一覧をはさまずそのまま開く
     href: work.isSeries ? workHash(work) : readerUrl(work.episodes[0].book, work),
     cover: [makeImage(work.cover)],
-    badge: work.isSeries ? work.countLabel : "",
     title: work.name,
     opensList: work.isSeries
   });
@@ -140,38 +155,30 @@
   const createGamesCard = () => createCard({
     href: GAMES_HASH,
     cover: gamesCover(),
-    badge: `全${games.length}本`,
     title: "ミニゲーム集",
     opensList: true,
     isGames: true
   });
 
-  function createGameRow(game) {
-    const link = make("a", "episode-link is-game");
-    link.href = game.url;
-    link.target = "_blank";
-    link.rel = "noopener";
-    const text = make("span");
-    text.append(make("span", "episode-number", game.title));
-    if (game.description) text.append(make("span", "episode-date", game.description));
-    link.append(makeImage(game.image), text, make("span", "episode-read", "あそぶ"));
-    const row = make("li");
-    row.append(link);
-    return row;
+  // ミニゲームの一覧は、ホームと同じ大きなアイコンで並べる
+  function createGameItem(game) {
+    const card = createCard({ href: game.url, cover: [makeImage(game.image)], title: game.title });
+    card.target = "_blank";
+    card.rel = "noopener";
+    if (game.description) card.append(make("span", "work-description", game.description));
+    const item = make("li");
+    item.append(card);
+    return item;
   }
 
   function createEpisodeRow(episode, work) {
     const link = make("a", "episode-link");
     link.href = readerUrl(episode.book, work);
     const text = make("span");
-    if (episode.number === null) {
-      text.append(make("span", "episode-number", episode.name));
-    } else {
-      text.append(make("span", "episode-number", `第${episode.number}話`));
-      if (episode.name) text.append(make("span", "episode-name", episode.name));
-      const date = dateLabel(episode.book.publishedAt);
-      if (date) text.append(make("span", "episode-date", date));
-    }
+    text.append(make("span", "episode-number", episode.label));
+    if (episode.name) text.append(make("span", "episode-name", episode.name));
+    const date = episode.isEpisode ? dateLabel(episode.book.publishedAt) : "";
+    if (date) text.append(make("span", "episode-date", date));
     link.append(makeImage(episode.book.cover), text, make("span", "episode-read", "読む"));
     const row = make("li");
     row.append(link);
@@ -196,7 +203,7 @@
         count: `全${games.length}本`,
         cover: gamesCover(),
         isGames: true,
-        rows: games.map(createGameRow)
+        rows: games.map(createGameItem)
       };
     }
     const work = workFromHash();
@@ -223,6 +230,7 @@
       elements.workCover.classList.toggle("is-games", list.isGames);
       elements.workTitle.textContent = list.title;
       elements.workCount.textContent = list.count;
+      elements.list.className = list.isGames ? "work-grid game-grid" : "episode-list";
       elements.list.replaceChildren(...list.rows);
       jumpTo(0);
       elements.workTitle.focus({ preventScroll: true });

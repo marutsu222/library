@@ -2384,18 +2384,6 @@ body.reader-open { overflow: hidden; }
   object-position: center 28%;
 }
 
-.work-badge {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  padding: 4px 12px;
-  color: #fff;
-  background: var(--accent-dark);
-  font-size: .8rem;
-  font-weight: 900;
-  line-height: 1.5;
-}
-
 .work-title {
   display: block;
   margin-top: 8px;
@@ -2538,13 +2526,19 @@ body.reader-open { overflow: hidden; }
   object-fit: cover;
 }
 
-.episode-link.is-game {
-  grid-template-columns: 120px minmax(0, 1fr) auto;
+.game-grid {
+  margin: 0;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
 }
 
-.episode-link.is-game img {
-  width: 120px;
-  aspect-ratio: 1200 / 630;
+.work-description {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: .8rem;
+  line-height: 1.5;
 }
 
 .episode-number {
@@ -2611,15 +2605,6 @@ body.reader-open { overflow: hidden; }
 
   .work-title {
     font-size: .9rem;
-  }
-
-  .episode-link.is-game {
-    grid-template-columns: 96px minmax(0, 1fr) auto;
-    gap: 12px;
-  }
-
-  .episode-link.is-game img {
-    width: 96px;
   }
 }
 

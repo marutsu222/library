@@ -23,24 +23,19 @@
     "cover": "./books/daijojishi_003/cover.png",
     "bookData": "./books/daijojishi_003/book.json"
   },  
-  
   {
     "id": "youth_001_2025",
-    "series": "Youth 本誌まとめ",
-    "seriesCover": "./books/youth_001/youth_001_cover.webp",
-    "title": "2025年",
+    "title": "Youth 本誌まとめ 2025年",
     "category": ["Youth", "4コマ"],
-    "publishedAt": "2026-08-05",
+    "publishedAt": "2025-12-31",
     "cover": "./books/youth_001/youth_001_2025_1.webp",
     "bookData": "./books/youth_001/book_2025.json"
   },
   {
     "id": "youth_001_2026",
-    "series": "Youth 本誌まとめ",
-    "seriesCover": "./books/youth_001/youth_001_cover.webp",
-    "title": "2026年",
+    "title": "Youth 本誌まとめ 2026年",
     "category": ["Youth", "4コマ"],
-    "publishedAt": "2026-12-27",
+    "publishedAt": "2026-12-31",
     "cover": "./books/youth_001/youth_001_2026_1.webp",
     "bookData": "./books/youth_001/book_2026.json"
   }
