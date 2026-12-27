@@ -1,0 +1,14 @@
+{
+  "id": "wings_001",
+  "title": "WINGS まとめ",
+  "category": [
+    "Youth",
+    "4コマ"
+  ],
+  "cover": "./wings_001_cover.webp",
+  "readingDirection": "ltr",
+  "pages": [
+    "./wings_001_1.webp",
+    "./wings_001_2.webp"
+  ]
+}

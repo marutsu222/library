@@ -1,0 +1,17 @@
+{
+  "id": "diagumi_001",
+  "title": "ダイヤ組 まとめ",
+  "category": [
+    "Youth",
+    "4コマ"
+  ],
+  "cover": "./diagumi_001_cover.webp",
+  "readingDirection": "ltr",
+  "pages": [
+    "./diagumi_001_1.webp",
+    "./diagumi_001_2.webp",
+    "./diagumi_001_3.webp",
+    "./diagumi_001_4.webp",
+    "./diagumi_001_5.webp"
+  ]
+}
