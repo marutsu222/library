@@ -8,6 +8,7 @@
       → 新しい話は、今までどおり books.json に1件足すだけです。
     ・「第〇話」が付かない本をまとめたいときは、"series": "作品名" を各話に書きます。
     ・作品の表紙には、いちばん最初の話の表紙を使います。
+      専用の表紙を使うときは、"seriesCover": "画像の場所" を各話に書きます。
 
     ミニゲームは games.json から読み込み、「ミニゲーム集」1枚にまとめて最後に置きます。
       → ゲームを増やすときは、games.json に1件足すだけです。
@@ -67,7 +68,10 @@
       work.episodes.sort((a, b) =>
         (a.number ?? Infinity) - (b.number ?? Infinity) ||
         dateValue(a.book.publishedAt) - dateValue(b.book.publishedAt));
-      work.cover = work.episodes[0].book.cover;
+      work.cover = work.episodes.find(({ book }) => book.seriesCover)?.book.seriesCover || work.episodes[0].book.cover;
+      // 「第〇話」が付かないものは「冊」で数える
+      const unit = work.episodes.some(({ number }) => number !== null) ? "話" : "冊";
+      work.countLabel = `全${work.episodes.length}${unit}`;
       work.updated = Math.max(...work.episodes.map(({ book }) => dateValue(book.publishedAt)));
     });
     // 最近更新された作品を先に
@@ -128,7 +132,7 @@
     // 1冊だけの本は、一覧をはさまずそのまま開く
     href: work.isSeries ? workHash(work) : readerUrl(work.episodes[0].book, work),
     cover: [makeImage(work.cover)],
-    badge: work.isSeries ? `全${work.episodes.length}話` : "",
+    badge: work.isSeries ? work.countLabel : "",
     title: work.name,
     opensList: work.isSeries
   });
@@ -160,10 +164,14 @@
     const link = make("a", "episode-link");
     link.href = readerUrl(episode.book, work);
     const text = make("span");
-    if (episode.number !== null) text.append(make("span", "episode-number", `第${episode.number}話`));
-    if (episode.name) text.append(make("span", "episode-name", episode.name));
-    const date = dateLabel(episode.book.publishedAt);
-    if (date) text.append(make("span", "episode-date", date));
+    if (episode.number === null) {
+      text.append(make("span", "episode-number", episode.name));
+    } else {
+      text.append(make("span", "episode-number", `第${episode.number}話`));
+      if (episode.name) text.append(make("span", "episode-name", episode.name));
+      const date = dateLabel(episode.book.publishedAt);
+      if (date) text.append(make("span", "episode-date", date));
+    }
     link.append(makeImage(episode.book.cover), text, make("span", "episode-read", "読む"));
     const row = make("li");
     row.append(link);
@@ -194,7 +202,7 @@
     const work = workFromHash();
     return work && {
       title: work.name,
-      count: `全${work.episodes.length}話`,
+      count: work.countLabel,
       cover: [makeImage(work.cover)],
       isGames: false,
       rows: work.episodes.map((episode) => createEpisodeRow(episode, work))
