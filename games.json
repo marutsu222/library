@@ -19,6 +19,13 @@
     "image": "./games/komorebi-rpg/thumbnail.webp",
     "url": "./games/komorebi-rpg/komorebi-rpg.html",
     "star": true
+  },
+  {
+    "title": "ほしの灯台",
+    "description": "所要時間：5～10分程度",
+    "image": "./games/hoshino-todai/thumbnail.webp",
+    "url": "./games/hoshino-todai/hoshino-todai.html",
+    "star": true
   }
   
 ]
