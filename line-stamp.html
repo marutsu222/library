@@ -91,6 +91,9 @@
       align-items: center;
       max-width: 440px;
       margin: 18px auto 0;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
     }
     .stamp-flow .work-star {
       width: 25px;
@@ -162,12 +165,10 @@
       font-weight: 900;
       text-align: center;
     }
-    .stamp-button:active,
-    .stamp-flow:active {
+    .stamp-button:active {
       opacity: .8;
     }
-    .stamp-button:focus-visible,
-    .stamp-flow:focus-visible {
+    .stamp-button:focus-visible {
       outline: 3px solid #8b5cf6;
       outline-offset: 3px;
     }
@@ -195,15 +196,15 @@
         <li>ゲームをクリアする</li>
         <li>LINEスタンプを受け取るボタンからゲット！</li>
       </ol>
-      <!-- 流れの図。どこをタップしても、対象のゲーム一覧が開く -->
-      <a class="stamp-flow" href="https://marutsu222.github.io/library/index.html#games" aria-label="ゲームクリアしたら、スタンプを受け取る。対象のゲームを見る">
+      <!-- 流れの図（見せるだけの画像。タップしても何も起きない） -->
+      <div class="stamp-flow" role="img" aria-label="★がついたゲームをクリアしたら、スタンプを受け取るボタンを押す">
         <span class="work-cover has-star"><img src="./games/othello/thumbnail.webp" alt=""><span class="work-star">★</span></span>
         <span class="flow-arrow">
           <span>ゲーム</span><span>クリアしたら</span>
           <svg viewBox="0 0 84 28" aria-hidden="true"><path d="M2 9h52V1l28 13-28 13v-8H2z" fill="currentColor"/></svg>
         </span>
         <span class="flow-receive"><span>スタンプを</span><span>受け取る</span><span class="flow-finger" aria-hidden="true">👆</span></span>
-      </a>
+      </div>
       <a class="stamp-button" href="https://marutsu222.github.io/library/index.html#games">対象のゲームを見る</a>
     </section>
 
