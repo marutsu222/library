@@ -36,7 +36,7 @@ h1{margin:34px 0 0;font-size:clamp(46px,14vw,96px);line-height:1.1}
 #aim span::before{content:attr(data-t);position:absolute;inset:0;z-index:-1;color:#7d080b;-webkit-text-stroke:4px #7d080b;paint-order:stroke;stroke-linejoin:round;text-shadow:0 2px 0 #3c0305}
 #back{min-height:44px;padding:4px 22px;background:none;font-size:18px;margin-bottom:-14px}#res #back{opacity:0;visibility:hidden;transition:opacity .5s}#res.done #back{opacity:1;visibility:visible}.panel p{margin:6px 0 0;font-size:18px}
 .go{min-height:62px;width:min(320px,82vw);border-radius:31px;background:linear-gradient(#e8322e,var(--red));border:3px solid var(--gold);font-size:25px;box-shadow:0 5px 0 var(--deep)}
-.go:active{transform:translateY(4px);box-shadow:0 1px 0 var(--deep)}
+.go:active,.go.press{transform:translateY(4px);box-shadow:0 1px 0 var(--deep)}
 #res{justify-content:space-between;padding-top:clamp(18px,3.500vh,40px)}
 #greet{font-size:clamp(27px,8vw,48px);line-height:1.25;opacity:0;transition:opacity .8s}
 #greet small{display:block;font-size:16px;font-family:"Shippori Mincho B1","Hiragino Mincho ProN",serif;font-weight:600;margin-top:4px}
@@ -47,6 +47,8 @@ h1{margin:34px 0 0;font-size:clamp(46px,14vw,96px);line-height:1.1}
 #res .go{opacity:0;visibility:hidden;transition:opacity .5s}
 #res.done #greet{opacity:1}#res.done .go{opacity:1;visibility:visible}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+*,*::before,*::after{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{touch-action:none}
 </style>
 </head>
 <body>
@@ -417,6 +419,14 @@ function draw(){resize();if(cv.clientWidth<2)return;const as=R.w/R.h,now=calm?0:
 cv.addEventListener('pointerdown',e=>hit(e.timeStamp));$('hit').addEventListener('pointerdown',e=>{e.preventDefault();hit(e.timeStamp)});$('res').addEventListener('pointerdown',()=>{});
 addEventListener('keydown',e=>{if(e.repeat||!/^(Space|Enter)$/.test(e.code))return;if(mode=='play'||(mode=='res'&&shown<grade)){e.preventDefault();hit(e.timeStamp)}});
 addEventListener('contextmenu',e=>e.preventDefault());
+// スマホのダブルタップ拡大・ピンチ拡大・長押しの虫眼鏡や文字選択を止める。
+// 指の標準動作をまるごと断り、ボタンは指を離した時にこちらで押す（「つく！」は触れた瞬間に反応するので除く）
+{const opt={passive:false,capture:true};let b=null,x=0,y=0;const rel=()=>{b?.classList.remove('press');b=null};
+ document.addEventListener('touchstart',e=>{if(e.target.closest?.('a'))return;if(e.cancelable)e.preventDefault();const q=e.target.closest?.('button');if(q&&q.id!='hit'&&!b){b=q;x=e.changedTouches[0].clientX;y=e.changedTouches[0].clientY;q.classList.add('press')}},opt);
+ document.addEventListener('touchend',e=>{if(e.target.closest?.('a'))return;if(e.cancelable)e.preventDefault();const q=b,t=e.changedTouches[0];if(q&&q===e.target.closest?.('button')){rel();if(hypot(t.clientX-x,t.clientY-y)<24)q.click()}},opt);
+ document.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},opt);
+ document.addEventListener('touchcancel',rel,true);
+ for(const n of['gesturestart','gesturechange','gestureend','dblclick','selectstart','dragstart'])document.addEventListener(n,e=>e.preventDefault(),opt)}
 // 指を離した時にも音を起こす（iPhoneは touchend / click で許可される）
 for(const n of['touchend','click'])addEventListener(n,()=>{if(ac)wake()},{passive:true});
 $('go').onclick=start;$('back').onclick=()=>{clearTimeout(end.t);home()};$('again').onclick=()=>{clearTimeout(end.t);start()};
