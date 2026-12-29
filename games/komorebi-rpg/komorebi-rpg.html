@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dotgothic16@5/index.css">
 <style>
 :root{--win:rgba(8,8,26,.93)}
-*{box-sizing:border-box;touch-action:manipulation}
+*{box-sizing:border-box;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;background:#05050c;overflow:hidden;overscroll-behavior:none}
 body{font-family:'DotGothic16','Hiragino Maru Gothic ProN','Yu Gothic',system-ui,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 #app{position:fixed;inset:0;max-width:600px;margin:0 auto;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);background:#05050c}
@@ -953,8 +953,15 @@ $('#bEnd').addEventListener('click',e=>{e.stopPropagation();showTitle();});
 $('#snd').addEventListener('click',()=>{audioInit();AU.on=!AU.on;$('#snd').textContent='♪ おと '+(AU.on?'ON':'OFF');if(AU.on)startSong(AU.want);else stopSong();});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 // ズーム防止（ダブルタップ・ピンチ）
-let lastTouchEnd=0;
-document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTouchEnd<400){e.preventDefault();const t=e.target;if(t&&t.closest&&!t.closest('#ctrl')&&typeof t.click==='function')t.click();}lastTouchEnd=n;},{passive:false});
+// 虫めがね（ルーペ）・文字選択の防止：素早い2回目のタッチは標準動作を止め、タップだけ自前で通す
+let lastTouchEnd=0,lastTouchStart=0,supTouch=false;
+const tapThrough=t=>{if(t&&t.closest&&!t.closest('#ctrl')&&typeof t.click==='function')t.click();};
+document.addEventListener('touchstart',e=>{const n=Date.now();supTouch=e.touches.length===1&&n-lastTouchStart<450;if(supTouch)e.preventDefault();lastTouchStart=n;},{passive:false});
+document.addEventListener('touchend',e=>{const n=Date.now();
+ if(supTouch){supTouch=false;e.preventDefault();tapThrough(e.target);}
+ else if(n-lastTouchEnd<400){e.preventDefault();tapThrough(e.target);}
+ lastTouchEnd=n;},{passive:false});
+document.addEventListener('selectstart',e=>e.preventDefault());
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale!==undefined&&e.scale!==1))e.preventDefault();},{passive:false});
