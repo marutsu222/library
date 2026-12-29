@@ -21,6 +21,9 @@
   const HASH_PREFIX = "#work=";
   const GAMES_HASH = "#games";
 
+  // 「ミニゲーム集」と「全〇本」の間に出す説明。/ は、画面が狭いときに改行してよい位置（表示はされない）
+  const GAMES_NOTE = "★クリアすると/オリジナル/LINEスタンプを/無料プレゼント★";
+
   const elements = {
     grid: document.querySelector("#bookGrid"),
     message: document.querySelector("#catalogMessage"),
@@ -30,6 +33,7 @@
     back: document.querySelector("#episodeBack"),
     workCover: document.querySelector("#episodeWorkCover"),
     workTitle: document.querySelector("#episodeWorkTitle"),
+    workNote: document.querySelector("#episodeWorkNote"),
     workCount: document.querySelector("#episodeWorkCount"),
     list: document.querySelector("#episodeList")
   };
@@ -167,6 +171,7 @@
     if (window.location.hash === GAMES_HASH && games.length) {
       return {
         title: "ミニゲーム集",
+        note: GAMES_NOTE,
         count: `全${games.length}本`,
         cover: gamesCover(),
         isGames: true,
@@ -199,6 +204,8 @@
       elements.workCover.replaceChildren(...list.cover);
       elements.workCover.classList.toggle("is-games", list.isGames);
       elements.workTitle.textContent = list.title;
+      elements.workNote.hidden = !list.note;
+      elements.workNote.replaceChildren(...(list.note || "").split("/").map((part) => make("span", "", part)));
       elements.workCount.textContent = list.count;
       elements.list.className = list.isGrid ? "work-grid episode-grid" : "episode-list";
       elements.list.replaceChildren(...list.rows);

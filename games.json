@@ -1,19 +1,19 @@
 [
   {
     "title": "オセロ",
-    "description": "★クリアするとLINEスタンプを無料プレゼント！",
+    "description": "所要時間：5分程度",
     "image": "./games/othello/thumbnail.webp",
     "url": "./games/othello/othello.html"
   },
   {
     "title": "スターゲート・ラン ショート",
-    "description": "★クリアするとLINEスタンプを無料プレゼント！",
+    "description": "所要時間：2分程度",
     "image": "./games/StarGateRun/thumbnail.webp",
     "url": "./games/StarGateRun/StarGateRun.html"
   },
   {
     "title": "こもれび島の冒険[RPG]",
-    "description": "★クリアするとLINEスタンプを無料プレゼント！",
+    "description": "所要時間：10～15分程度",
     "image": "./games/komorebi-rpg/thumbnail.webp",
     "url": "./games/komorebi-rpg/komorebi-rpg.html"
   }
