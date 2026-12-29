@@ -134,18 +134,10 @@
     }
     .flow-finger {
       position: absolute;
-      right: 4px;
-      bottom: -20px;
-      font-size: 2.3rem;
-      line-height: 1;
-      animation: finger-tap 1.4s ease-in-out infinite;
-    }
-    @keyframes finger-tap {
-      0%, 55%, 100% { transform: translateY(6px); }
-      75% { transform: translateY(-3px) scale(.92); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .flow-finger { animation: none; }
+      right: 2px;
+      bottom: -25px;
+      width: 36px;
+      height: auto;
     }
     .stamp-flow + .stamp-button {
       margin-top: 34px;
@@ -203,7 +195,7 @@
           <span>ゲーム</span><span>クリアしたら</span>
           <svg viewBox="0 0 84 28" aria-hidden="true"><path d="M2 9h52V1l28 13-28 13v-8H2z" fill="currentColor"/></svg>
         </span>
-        <span class="flow-receive"><span>スタンプを</span><span>受け取る</span><span class="flow-finger" aria-hidden="true">👆</span></span>
+        <span class="flow-receive"><span>スタンプを</span><span>受け取る</span><svg class="flow-finger" viewBox="0 0 52 60" aria-hidden="true"><path d="M17 33V7.5a4.5 4.5 0 0 1 9 0V24a4 4 0 0 1 8 0v2.5a4 4 0 0 1 8 0V29a3.5 3.5 0 0 1 7 0v11c0 7-4 10-5 17H21c-2-6-8-10-14-18-3-4 2-9 6-6z" fill="#fff" stroke="#111" stroke-width="3" stroke-linejoin="round"/><path d="M26 24v9M34 26.5V34M42 29v6" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round"/></svg></span>
       </div>
       <a class="stamp-button" href="https://marutsu222.github.io/library/index.html#games">対象のゲームを見る</a>
     </section>
