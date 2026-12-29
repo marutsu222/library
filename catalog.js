@@ -16,13 +16,14 @@
 
     ミニゲームは games.json から読み込み、「ミニゲーム集」1枚にまとめて最後に置きます。
       → ゲームを増やすときは、games.json に1件足すだけです。
+      → "star": true と書いたゲームには、金色の枠と左上の★が付きます（書かなければ付きません）。
   */
 
   const HASH_PREFIX = "#work=";
   const GAMES_HASH = "#games";
 
   // 「ミニゲーム集」と「全〇本」の間に出す説明。/ は、画面が狭いときに改行してよい位置（表示はされない）
-  const GAMES_NOTE = "★クリアすると/オリジナル/LINEスタンプを/無料プレゼント★";
+  const GAMES_NOTE = "[★]がついたゲームをクリアすると、オリジナルLINEスタンプを無料プレゼント！";
 
   const elements = {
     grid: document.querySelector("#bookGrid"),
@@ -134,6 +135,11 @@
     const card = createCard({ href: game.url, cover: [makeImage(game.image)], title: game.title });
     card.target = "_blank";
     card.rel = "noopener";
+    if (game.star) {
+      const frame = card.querySelector(".work-cover");
+      frame.classList.add("has-star");
+      frame.append(make("span", "work-star", "★"));
+    }
     if (game.description) card.append(make("span", "work-description", game.description));
     const item = make("li");
     item.append(card);

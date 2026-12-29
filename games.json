@@ -3,19 +3,22 @@
     "title": "オセロ",
     "description": "所要時間：5分程度",
     "image": "./games/othello/thumbnail.webp",
-    "url": "./games/othello/othello.html"
+    "url": "./games/othello/othello.html",
+    "star": true
   },
   {
     "title": "スターゲート・ラン ショート",
     "description": "所要時間：2分程度",
     "image": "./games/StarGateRun/thumbnail.webp",
-    "url": "./games/StarGateRun/StarGateRun.html"
+    "url": "./games/StarGateRun/StarGateRun.html",
+    "star": true
   },
   {
     "title": "こもれび島の冒険[RPG]",
     "description": "所要時間：10～15分程度",
     "image": "./games/komorebi-rpg/thumbnail.webp",
-    "url": "./games/komorebi-rpg/komorebi-rpg.html"
+    "url": "./games/komorebi-rpg/komorebi-rpg.html",
+    "star": true
   }
   
 ]

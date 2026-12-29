@@ -2405,6 +2405,27 @@ body.reader-open { overflow: hidden; }
   outline-offset: 3px;
 }
 
+/* ★付きのゲーム：金色の枠と、枠の中の左上に置く★ */
+.work-cover.has-star {
+  border: 4px solid #d4a017;
+}
+
+.work-star {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0 3px 3px 0;
+  border-radius: 0 0 8px 0;
+  color: #fff;
+  background: #d4a017;
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
 /* ミニゲーム集：ゲーム画面の上に文字を重ねて表紙にする */
 .work-cover.is-games {
   background: #101428;
