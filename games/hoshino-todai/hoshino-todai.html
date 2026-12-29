@@ -322,7 +322,7 @@ function morning(dt){et+=dt;clock+=dt;P.forEach(at);pl.x=mix(pl.x,goal.x+1.9,min
  for(const f of foes)if(!f.dead&&f.x&&hypot(f.x-L[0],f.y-L[1],f.z-L[2])<R){f.dead=1;burst(f.x,f.y,f.z,22,'#ffc1dc',4)}
  for(const q of P)if(!q.lit&&R>0&&hypot(q.cx-L[0],q.cy-L[1],q.cz-L[2])<R){q.lit=1;for(let i=0;i<16;i++){const a=random()*2*PI,z=q.r*random();parts.push({x:q.cx+cos(a)*z,y:q.cy+.2,z:q.cz+sin(a)*z,vx:0,vy:6+random()*3,vz:0,l:1.2+random()*.6,c:['#ffe28a','#ffffff','#ffc1dc'][i%3]})}}
  $('glow').style.opacity=calm?0:exp(-(((R-46)/16)**2))*.45;
- if(!told&&et>6.4){told=1;SFX.clear();panel('クリア！','灯台の光が世界を照らして、朝が来た',[['もう一度',()=>start(cur)],['タイトルへ',home]]);$('oh').className='win';$('om').firstChild.className='';$('om').prepend(gift())}
+ if(!told&&et>6.4){told=1;SFX.clear();panel('クリア！','灯台の光が世界を照らして、朝が来た',[['タイトルへ',home]]);$('oh').className='win';$('om').firstChild.className='';$('om').prepend(gift())}
  if(told&&(chirp-=dt)<0){chirp=1.6+random()*2.4;for(let i=0;i<3;i++)tone(2300+random()*500,.09,'sine',.028,i*.13,3100+random()*500)}}
 function tick(dt){{const want=mode=='dawn'?sm(2.2,6.4,et+dt):mode=='title'?.03:.24*stars.filter(s=>s.got).length/stars.length;dawn=mode=='dawn'?max(dawn,mix(.24,1,want)):mix(dawn,want,1-Math.exp(-dt*(mode=='title'?6:.9)))}
  if(mode=='dawn')morning(dt);
