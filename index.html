@@ -61,6 +61,14 @@
       outline-offset: 3px;
     }
 
+    /* ===== LINEスタンプのバナー（作品一覧の下） ===== */
+    #books {
+      padding-bottom: 32px;
+    }
+    .stamp-banner {
+      margin: 0 auto 44px;
+    }
+
     /* ===== 本の読み方ポップアップ ===== */
     .howto-dialog {
       width: min(520px, calc(100vw - 28px));
@@ -180,6 +188,11 @@
       <div id="bookGrid" class="work-grid"></div>
       <p id="catalogMessage" class="empty-message">情報を読み込んでいます…</p>
     </section>
+
+    <!-- ===== LINEスタンプのバナー（案内ページ line-stamp.html へ） ===== -->
+    <a class="limited-banner stamp-banner" href="./line-stamp.html">
+      <img src="./assets/line-stamp.webp" width="1600" height="588" alt="オリジナルLINEスタンプ配布中！受け取り方を見る" loading="lazy">
+    </a>
 
     <!-- ===== 話の一覧・ミニゲームの一覧（表紙をタップすると、ホームの代わりに表示） ===== -->
     <section class="episode-section" id="episodeView" aria-labelledby="episodeWorkTitle" hidden>
