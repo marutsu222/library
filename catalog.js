@@ -14,7 +14,7 @@
     （ホームでは、各シリーズの最初の1件が出てくる順）
     series を書かない本は、一覧をはさまずそのまま開きます。
 
-    ミニゲームは games.json から読み込み、「ミニゲーム集」1枚にまとめて最後に置きます。
+    ゲームは games.json から読み込み、「ゲームコーナー」1枚にまとめて最後に置きます。
       → ゲームを増やすときは、games.json に1件足すだけです。
       → "star": true と書いたゲームには、金色の枠と左上の★が付きます（書かなければ付きません）。
   */
@@ -22,7 +22,10 @@
   const HASH_PREFIX = "#work=";
   const GAMES_HASH = "#games";
 
-  // 「ミニゲーム集」と「全〇本」の間に出す説明。/ は、画面が狭いときに改行してよい位置（表示はされない）
+  // ゲームのサムネの上に重ねる文字。\n で改行する
+  const GAMES_LABEL = "ゲーム\nコーナー";
+
+  // 「ゲームコーナー」と「全〇本」の間に出す説明。/ は、画面が狭いときに改行してよい位置（表示はされない）
   const GAMES_NOTE = "[★]がついたゲームをクリアすると、オリジナルLINEスタンプを無料プレゼント！";
 
   const elements = {
@@ -89,8 +92,19 @@
     return image;
   }
 
+  // サムネの文字に使う丸ゴシック。使う文字の分だけを読み込む
+  function loadLabelFont() {
+    const link = make("link");
+    link.rel = "stylesheet";
+    link.href = "https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@800&display=swap&text="
+      + encodeURIComponent(GAMES_LABEL.replace("\n", ""));
+    document.head.append(link);
+  }
+
   function gamesCover() {
-    const label = make("span", "work-cover-label", "ミニ\nゲーム集");
+    const label = make("span", "work-cover-label", GAMES_LABEL);
+    label.style.fontFamily = '"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Noto Sans JP", sans-serif';
+    label.style.fontWeight = "800";
     label.setAttribute("aria-hidden", "true"); // すぐ下のタイトルと同じ内容なので読み上げない
     // 先頭から4本までのゲーム画面を並べて表紙にする
     const images = games.slice(0, 4).map((game) => makeImage(game.image));
@@ -125,7 +139,7 @@
   const createGamesCard = () => createCard({
     href: GAMES_HASH,
     cover: gamesCover(),
-    title: "ミニゲーム集",
+    title: "ゲームコーナー",
     opensList: true,
     isGames: true
   });
@@ -176,7 +190,7 @@
   function currentList() {
     if (window.location.hash === GAMES_HASH && games.length) {
       return {
-        title: "ミニゲーム集",
+        title: "ゲームコーナー",
         note: GAMES_NOTE,
         count: `全${games.length}本`,
         cover: gamesCover(),
@@ -258,6 +272,7 @@
 
   async function init() {
     setupControls();
+    loadLabelFont();
     // 片方が読み込めなくても、もう片方は表示する
     const [books, gameList] = await Promise.allSettled([
       fetchList("./books.json"),
